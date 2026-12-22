@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "warehouse.action",
+  "version": "1",
+  "name": "按结构状态和入库时长，下一步怎么处理？",
+  "notes": {
+    "description": "从入库时刻计算已经过的整秒。达到等待上限时，空批跳过，部分到达和关联异常转复核。",
+    "exceptions": [
+      "结构状态未知时始终等待，即使已经超时。",
+      "本入口通过可直接进入下一步。初筛后的下一步是逐箱检查，不能据此认定整批合格。"
+    ],
+    "sources": ["虚构仓储收件规范 · 流转安排"],
+    "references": ["warehouse.structure"]
+  },
+  "inputs": {
+    "state": {"type": "enum", "label": "结构状态", "values": {
+      "unknown": "未知", "empty": "空批", "partial": "部分到达", "broken": "关联异常", "complete": "本入口通过"
+    }},
+    "elapsed": {"type": "duration", "unit": "second", "label": "入库后经过时间"}
+  },
+  "parameters": {
+    "window": {"type": "duration", "unit": "second", "min": 1, "value": 259200,
+               "label": "等待上限", "source": "虚构仓储收件规范 · 等待时长"}
+  },
+  "outputs": {
+    "action": {"type": "enum", "label": "下一步", "values": {
+      "wait": "继续等待", "advance": "进入下一步", "skip": "跳过空批", "review": "转复核"
+    }}
+  },
+  "branches": [
+    {"id": "unknown", "label": "无可靠观测",
+     "when": {"input": "state", "op": "eq", "value": "unknown"},
+     "result": {"action": "wait"}},
+    {"id": "advance", "label": "本入口通过",
+     "when": {"input": "state", "op": "eq", "value": "complete"},
+     "result": {"action": "advance"}},
+    {"id": "before_limit", "label": "等待后续记录",
+     "when": {"input": "elapsed", "op": "lt", "value": {"param": "window"}},
+     "result": {"action": "wait"}},
+    {"id": "skip", "label": "空批到期",
+     "when": {"input": "state", "op": "eq", "value": "empty"},
+     "result": {"action": "skip"}}
+  ],
+  "default": {"id": "review", "label": "到期仍不完整", "result": {"action": "review"}}
+}

@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "batches": [
+    {
+      "id": "unobserved",
+      "batch": null,
+      "queue": "unknown",
+      "detail": "unknown"
+    },
+    {
+      "id": "empty",
+      "batch": {"bins": [], "parcels": [], "foreign": []},
+      "queue": "empty",
+      "detail": "empty"
+    },
+    {
+      "id": "bins-only",
+      "batch": {"bins": ["B1"], "parcels": [], "foreign": []},
+      "queue": "partial",
+      "detail": "partial"
+    },
+    {
+      "id": "parcels-only",
+      "batch": {"bins": [], "parcels": ["B2"], "foreign": []},
+      "queue": "partial",
+      "detail": "partial"
+    },
+    {
+      "id": "parcels-only-without-parent-key",
+      "batch": {"bins": [], "parcels": [null], "foreign": []},
+      "queue": "partial",
+      "detail": "partial"
+    },
+    {
+      "id": "bins-only-with-foreign-reference",
+      "batch": {"bins": ["B1"], "parcels": [], "foreign": ["B1"]},
+      "queue": "partial",
+      "detail": "partial"
+    },
+    {
+      "id": "one-bin-covered",
+      "batch": {"bins": ["B1"], "parcels": ["B1"], "foreign": []},
+      "queue": "complete",
+      "detail": "complete"
+    },
+    {
+      "id": "all-bins-covered-with-multiple-parcels",
+      "batch": {"bins": ["B1", "B2"], "parcels": ["B2", "B1", "B2"], "foreign": []},
+      "queue": "complete",
+      "detail": "complete"
+    },
+    {
+      "id": "wrong-bin",
+      "batch": {"bins": ["B1"], "parcels": ["B1", "B9"], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "null-parent-key",
+      "batch": {"bins": ["B1"], "parcels": ["B1", null], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "empty-parent-key",
+      "batch": {"bins": ["B1"], "parcels": [""], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "matching-null-keys",
+      "batch": {"bins": [null], "parcels": [null], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "matching-empty-keys",
+      "batch": {"bins": [""], "parcels": [""], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "foreign-reference",
+      "batch": {"bins": ["B1"], "parcels": ["B1"], "foreign": ["B1"]},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "uncovered-bin",
+      "batch": {"bins": ["B1", "B2"], "parcels": ["B1", "B1"], "foreign": []},
+      "queue": "complete",
+      "detail": "broken"
+    },
+    {
+      "id": "uncovered-bin-with-wrong-parent-key",
+      "batch": {"bins": ["B1", "B2"], "parcels": ["B1", "B9"], "foreign": []},
+      "queue": "broken",
+      "detail": "broken"
+    },
+    {
+      "id": "uncovered-bin-with-foreign-reference",
+      "batch": {"bins": ["B1", "B2"], "parcels": ["B1"], "foreign": ["B2"]},
+      "queue": "broken",
+      "detail": "broken"
+    }
+  ],
+  "structure_inputs": [
+    {
+      "id": "queue-ignores-detail-flag",
+      "inputs": {"stage": "queue", "observed": true, "has_bins": true, "has_parcels": true, "bad_link": false, "uncovered": true},
+      "expected": {"state": "complete"}
+    },
+    {
+      "id": "detail-checks-every-bin",
+      "inputs": {"stage": "detail", "observed": true, "has_bins": true, "has_parcels": true, "bad_link": false, "uncovered": true},
+      "expected": {"state": "broken"}
+    }
+  ],
+  "times": [
+    {
+      "id": "just-arrived",
+      "arrived_at": "2032-02-28T00:00:00+00:00",
+      "now": "2032-02-28T00:00:00+00:00",
+      "event_at": "2031-12-01T12:00:00+00:00",
+      "elapsed": 0,
+      "expected": {"unknown": "wait", "empty": "wait", "partial": "wait", "broken": "wait", "complete": "advance"}
+    },
+    {
+      "id": "one-second-before-threshold",
+      "arrived_at": "2032-02-28T00:00:00+00:00",
+      "now": "2032-03-01T23:59:59+00:00",
+      "event_at": "2031-12-01T12:00:00+00:00",
+      "elapsed": 259199,
+      "expected": {"unknown": "wait", "empty": "wait", "partial": "wait", "broken": "wait", "complete": "advance"}
+    },
+    {
+      "id": "exact-threshold",
+      "arrived_at": "2032-02-28T00:00:00+00:00",
+      "now": "2032-03-02T00:00:00+00:00",
+      "event_at": "2031-12-01T12:00:00+00:00",
+      "elapsed": 259200,
+      "expected": {"unknown": "wait", "empty": "skip", "partial": "review", "broken": "review", "complete": "advance"}
+    },
+    {
+      "id": "one-second-after-threshold",
+      "arrived_at": "2032-02-28T00:00:00+00:00",
+      "now": "2032-03-02T00:00:01+00:00",
+      "event_at": "2031-12-01T12:00:00+00:00",
+      "elapsed": 259201,
+      "expected": {"unknown": "wait", "empty": "skip", "partial": "review", "broken": "review", "complete": "advance"}
+    },
+    {
+      "id": "well-past-threshold",
+      "arrived_at": "2032-02-28T00:00:00+00:00",
+      "now": "2032-04-28T00:00:00+00:00",
+      "event_at": "2031-12-01T12:00:00+00:00",
+      "elapsed": 5184000,
+      "expected": {"unknown": "wait", "empty": "skip", "partial": "review", "broken": "review", "complete": "advance"}
+    },
+    {
+      "id": "exact-threshold-different-offsets",
+      "arrived_at": "2032-02-28T08:00:00+08:00",
+      "now": "2032-03-01T19:00:00-05:00",
+      "event_at": "2031-12-01T20:00:00+08:00",
+      "elapsed": 259200,
+      "expected": {"unknown": "wait", "empty": "skip", "partial": "review", "broken": "review", "complete": "advance"}
+    }
+  ]
+}

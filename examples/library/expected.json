@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "rule_id": "library.loan.duration",
+  "cases": [
+    {
+      "id": "regular_regular",
+      "inputs": {"collection": "regular", "member": "regular"},
+      "versions": {
+        "A": {
+          "status": "known",
+          "result": {"allowed": true, "days": 14},
+          "branch": "standard",
+          "path": [
+            {"id": "reading_only", "matched": false},
+            {"id": "premium", "matched": false},
+            {"id": "standard", "matched": true}
+          ],
+          "issues": []
+        },
+        "B": {
+          "status": "known",
+          "result": {"allowed": true, "days": 14},
+          "branch": "standard",
+          "path": [
+            {"id": "reading_only", "matched": false},
+            {"id": "premium", "matched": false},
+            {"id": "standard", "matched": true}
+          ],
+          "issues": []
+        },
+        "C": {
+          "status": "known",
+          "result": {"allowed": true, "days": 14},
+          "branch": "standard",
+          "path": [
+            {"id": "premium", "matched": false},
+            {"id": "reading_only", "matched": false},
+            {"id": "standard", "matched": true}
+          ],
+          "issues": []
+        }
+      }
+    },
+    {
+      "id": "regular_premium",
+      "inputs": {"collection": "regular", "member": "premium"},
+      "versions": {
+        "A": {
+          "status": "known",
+          "result": {"allowed": true, "days": 30},
+          "branch": "premium",
+          "path": [
+            {"id": "reading_only", "matched": false},
+            {"id": "premium", "matched": true}
+          ],
+          "issues": []
+        },
+        "B": {
+          "status": "known",
+          "result": {"allowed": true, "days": 45},
+          "branch": "premium",
+          "path": [
+            {"id": "reading_only", "matched": false},
+            {"id": "premium", "matched": true}
+          ],
+          "issues": []
+        },
+        "C": {
+          "status": "known",
+          "result": {"allowed": true, "days": 30},
+          "branch": "premium",
+          "path": [
+            {"id": "premium", "matched": true}
+          ],
+          "issues": []
+        }
+      }
+    },
+    {
+      "id": "reference_regular",
+      "inputs": {"collection": "reference", "member": "regular"},
+      "versions": {
+        "A": {
+          "status": "known",
+          "result": {"allowed": false, "days": null},
+          "branch": "reading_only",
+          "path": [
+            {"id": "reading_only", "matched": true}
+          ],
+          "issues": []
+        },
+        "B": {
+          "status": "known",
+          "result": {"allowed": false, "days": null},
+          "branch": "reading_only",
+          "path": [
+            {"id": "reading_only", "matched": true}
+          ],
+          "issues": []
+        },
+        "C": {
+          "status": "known",
+          "result": {"allowed": false, "days": null},
+          "branch": "reading_only",
+          "path": [
+            {"id": "premium", "matched": false},
+            {"id": "reading_only", "matched": true}
+          ],
+          "issues": []
+        }
+      }
+    },
+    {
+      "id": "reference_premium",
+      "inputs": {"collection": "reference", "member": "premium"},
+      "versions": {
+        "A": {
+          "status": "known",
+          "result": {"allowed": false, "days": null},
+          "branch": "reading_only",
+          "path": [
+            {"id": "reading_only", "matched": true}
+          ],
+          "issues": []
+        },
+        "B": {
+          "status": "known",
+          "result": {"allowed": false, "days": null},
+          "branch": "reading_only",
+          "path": [
+            {"id": "reading_only", "matched": true}
+          ],
+          "issues": []
+        },
+        "C": {
+          "status": "known",
+          "result": {"allowed": true, "days": 30},
+          "branch": "premium",
+          "path": [
+            {"id": "premium", "matched": true}
+          ],
+          "issues": []
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "before": "A",
+      "after": "B",
+      "coverage": "complete",
+      "changes": [{"case": "regular_premium", "kind": "changed"}]
+    },
+    {
+      "before": "A",
+      "after": "C",
+      "coverage": "complete",
+      "changes": [{"case": "reference_premium", "kind": "changed"}]
+    }
+  ]
+}

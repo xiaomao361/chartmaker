@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "warehouse.structure",
+  "version": "1",
+  "name": "本批箱子和包裹的关联完整吗？",
+  "notes": {
+    "description": "队列初筛检查两层记录是否存在及是否有错挂。逐箱检查还要求每个箱子都有本批包裹。",
+    "exceptions": [
+      "未取得观测时状态未知，不能视为空批。",
+      "只有一层记录时归为部分到达。两层都有时再判断关联异常。",
+      "初筛通过只表示可以继续检查，同一批次在逐箱检查时仍可能发现缺项。"
+    ],
+    "sources": ["虚构仓储收件规范 · 关联检查"],
+    "references": []
+  },
+  "inputs": {
+    "stage": {"type": "enum", "label": "检查入口", "values": {"queue": "队列初筛", "detail": "逐箱检查"}},
+    "observed": {"type": "boolean", "label": "已取得观测"},
+    "has_bins": {"type": "boolean", "label": "存在箱子"},
+    "has_parcels": {"type": "boolean", "label": "存在包裹"},
+    "bad_link": {"type": "boolean", "label": "有空父键、错挂或跨批引用"},
+    "uncovered": {"type": "boolean", "label": "逐箱发现有箱子无包裹"}
+  },
+  "parameters": {},
+  "outputs": {
+    "state": {"type": "enum", "label": "结构状态", "values": {
+      "unknown": "未知", "empty": "空批", "partial": "部分到达", "broken": "关联异常", "complete": "本入口通过"
+    }}
+  },
+  "branches": [
+    {"id": "unobserved", "label": "未取得观测",
+     "when": {"input": "observed", "op": "eq", "value": false},
+     "result": {"state": "unknown"}},
+    {"id": "empty", "label": "双层为空",
+     "when": {"all": [
+       {"input": "has_bins", "op": "eq", "value": false},
+       {"input": "has_parcels", "op": "eq", "value": false}
+     ]},
+     "result": {"state": "empty"}},
+    {"id": "partial", "label": "缺少一层",
+     "when": {"any": [
+       {"input": "has_bins", "op": "eq", "value": false},
+       {"input": "has_parcels", "op": "eq", "value": false}
+     ]},
+     "result": {"state": "partial"}},
+    {"id": "bad_link", "label": "包裹归属异常",
+     "when": {"input": "bad_link", "op": "eq", "value": true},
+     "result": {"state": "broken"}},
+    {"id": "missing_parcel", "label": "逐箱发现缺项",
+     "when": {"all": [
+       {"input": "stage", "op": "eq", "value": "detail"},
+       {"input": "uncovered", "op": "eq", "value": true}
+     ]},
+     "result": {"state": "broken"}}
+  ],
+  "default": {"id": "complete", "label": "满足本入口要求", "result": {"state": "complete"}}
+}

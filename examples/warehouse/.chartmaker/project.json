@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "纸箱站 · 合成入库演练",
+  "overview": "一批箱子和包裹可能分次到达。先用队列初筛决定是否暂缓，再逐箱检查，按各自看到的状态决定下一步。",
+  "flow": ["按入库时间计时", "检查本批是否已有箱子、包裹及异常引用", "初筛通过的批次逐箱核对", "根据检查结果等待、跳过、转复核或继续"],
+  "concepts": [
+    "未观测表示尚无可靠状态。空批表示已检查且两层都没有记录。",
+    "存在箱子和包裹不代表每个箱子都有对应包裹。",
+    "入库时间决定等待起点。业务发生日期不参与计时。"
+  ],
+  "structure": ["两种入口分别生成观测。结构判断输出状态，流转判断使用该状态和已过时长。"],
+  "relationships": ["每个包裹应指向本批的一个箱子。一个箱子可以有多个包裹。"],
+  "modules": [
+    {"id": "queue", "name": "队列初筛", "summary": "先排查缺层、错挂和跨批引用。",
+     "entrypoints": ["policy.py · observe / queue"],
+     "questions": [
+       {"id": "queue.structure", "question": "这批记录是否通过初筛？", "rule": "warehouse.structure"},
+       {"id": "queue.action", "question": "队列是否还要等待？", "rule": "warehouse.action"}
+     ]},
+    {"id": "detail", "name": "逐箱检查", "summary": "复核每个父箱是否都有本批包裹，并检查引用归属。",
+     "entrypoints": ["policy.py · observe / detail"],
+     "questions": [
+       {"id": "detail.structure", "question": "逐箱检查后关联是否完整？", "rule": "warehouse.structure"},
+       {"id": "detail.action", "question": "此时该继续等待还是转复核？", "rule": "warehouse.action"},
+       {"id": "detail.links", "question": "如何单独判断空父键、错挂和跨批引用？"}
+     ]}
+  ],
+  "rules": ["rules/structure.json", "rules/action.json"],
+  "sources": ["policy.py", "test_policy.py"],
+  "external": []
+}

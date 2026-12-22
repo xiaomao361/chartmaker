@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "library.loan.duration",
+  "version": "draft",
+  "name": "这本书可以外借多久？",
+  "notes": {
+    "description": "按馆藏类别确定能否外借和借期。",
+    "exceptions": ["仅供阅览的馆藏不外借。"],
+    "sources": ["虚构示例，接入时请替换为实际依据"],
+    "references": []
+  },
+  "inputs": {
+    "reading_only": {"label": "仅供阅览", "type": "boolean"}
+  },
+  "parameters": {
+    "loan_days": {"label": "借期", "type": "duration", "unit": "day", "value": 14, "source": "示例借阅办法"}
+  },
+  "outputs": {
+    "days": {"label": "可借天数", "type": "duration", "unit": "day", "nullable": true, "null_label": "拒绝外借"}
+  },
+  "branches": [
+    {
+      "id": "restrict", "label": "阅览限制",
+      "when": {"input": "reading_only", "op": "eq", "value": true},
+      "result": {"days": null}
+    }
+  ],
+  "default": {"id": "lend", "label": "正常外借", "result": {"days": {"param": "loan_days"}}}
+}

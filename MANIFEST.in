@@ -1,0 +1,10 @@
+include CONTRIBUTING.md
+include assets/*.png
+recursive-include docs *.md
+recursive-include skills *.md *.json *.yaml
+recursive-include tests *.py
+recursive-include integration *.py
+include examples/*.py
+recursive-include examples/library *.py *.json *.md
+recursive-include examples/warehouse *.py *.json *.md
+include examples/streamlit_host/*.py examples/streamlit_host/*.toml examples/streamlit_host/*.json

@@ -1,0 +1,4 @@
+interface:
+  display_name: "海图师 · 业务规则维护"
+  short_description: "梳理项目地图和业务问题，核对规则关联与变更影响并登记证据"
+  default_prompt: "使用 $chartmaker-maintain 检查本次改动涉及的业务判断，更新对应规则并说明影响。"

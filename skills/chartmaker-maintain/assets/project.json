@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "name": "示例服务",
+  "overview": "面向读者提供馆藏查询和借阅服务。",
+  "flow": ["读者选择馆藏", "服务判断外借条件", "告知借阅结果"],
+  "modules": [
+    {
+      "id": "loan",
+      "name": "借阅",
+      "summary": "判断读者当前能否外借及借期。",
+      "entrypoints": ["借阅申请"],
+      "questions": [{"id": "loan.duration", "question": "这本书可以外借多久？"}]
+    }
+  ],
+  "rules": [],
+  "sources": [],
+  "external": []
+}

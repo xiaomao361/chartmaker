@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chartmaker"
+version = "0.1.0"
+description = "Deterministic business-rule analysis and version comparison"
+readme = "README.md"
+license = "CC0-1.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/xiaomao361/chartmaker"
+Documentation = "https://github.com/xiaomao361/chartmaker/blob/main/docs/guide.zh-CN.md"
+Issues = "https://github.com/xiaomao361/chartmaker/issues"
+
+[project.optional-dependencies]
+streamlit = ["streamlit>=1.42"]
+
+[project.scripts]
+chartmaker = "chartmaker.__main__:main"
+
+[tool.setuptools]
+packages = ["chartmaker", "chartmaker.assets"]
+package-dir = {"chartmaker.assets" = "skills/chartmaker-maintain/assets"}
+
+[tool.setuptools.package-data]
+"chartmaker.assets" = ["*.json", "*.md"]

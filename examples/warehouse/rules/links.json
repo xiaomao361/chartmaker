@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "warehouse.links",
+  "version": "1",
+  "name": "包裹和箱子有异常引用吗？",
+  "notes": {
+    "description": "分开检查本批包裹指向的箱子和其他批次对本批箱子的引用。",
+    "exceptions": ["只检查引用归属。是否每箱都有包裹由逐箱检查另行判断。"],
+    "sources": ["虚构仓储收件规范 · 引用归属"],
+    "references": []
+  },
+  "inputs": {
+    "orphan": {"type": "boolean", "label": "本批包裹缺父键或指向本批以外的箱子"},
+    "foreign": {"type": "boolean", "label": "其他批次的包裹指向本批箱子"}
+  },
+  "parameters": {},
+  "outputs": {"bad_link": {"type": "boolean", "label": "有异常引用"}},
+  "branches": [
+    {"id": "invalid", "label": "存在异常引用",
+     "when": {"any": [
+       {"input": "orphan", "op": "eq", "value": true},
+       {"input": "foreign", "op": "eq", "value": true}
+     ]},
+     "result": {"bad_link": true}}
+  ],
+  "default": {"id": "valid", "label": "未发现异常引用", "result": {"bad_link": false}}
+}

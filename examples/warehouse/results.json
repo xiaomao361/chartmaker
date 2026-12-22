@@ -1,0 +1,50 @@
+{
+  "initial": {
+    "queue": "2/2",
+    "detail": "2/3"
+  },
+  "combinations": 204,
+  "skipped_reminder": {
+    "technical": "needs_review",
+    "symbol": "decide",
+    "host_at_72h": "wait",
+    "rule_at_72h": "review"
+  },
+  "refactor": {
+    "technical": "needs_review",
+    "symbol": "decide",
+    "host_at_72h": "review",
+    "rule_at_72h": "review"
+  },
+  "helper_before": "passed",
+  "backfill": {
+    "action": "coverage_updated",
+    "version": "v1",
+    "count": 1
+  },
+  "helper_after": "needs_review",
+  "updated": {
+    "queue": "2/2",
+    "detail": "3/3"
+  },
+  "parameter_only": {
+    "technical": "needs_review",
+    "symbol": "WAIT_SECONDS",
+    "host_at_72h": "wait",
+    "rule_at_72h": "review"
+  },
+  "comparison": {
+    "coverage": "partial",
+    "counts": {
+      "changed": 9,
+      "unchanged": 31,
+      "added": 0,
+      "removed": 0,
+      "unknown": 0
+    }
+  },
+  "versions": [
+    "v1",
+    "v2"
+  ]
+}
