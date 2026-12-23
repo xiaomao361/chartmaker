@@ -1,4 +1,5 @@
-include CONTRIBUTING.md
+include README.md PYPI.md CHANGELOG.md CONTRIBUTING.md
+include chartmaker/demo/*.json
 include assets/*.png
 recursive-include docs *.md
 recursive-include skills *.md *.json *.yaml
@@ -8,3 +9,24 @@ include examples/*.py
 recursive-include examples/library *.py *.json *.md
 recursive-include examples/warehouse *.py *.json *.md
 include examples/streamlit_host/*.py examples/streamlit_host/*.toml examples/streamlit_host/*.json
+recursive-include chartmaker/web *.html *.css *.js
+include examples/fastapi_host/*.py
+recursive-include tests/js *.js
+include integration/core-smoke.mjs integration/cli-smoke.mjs integration/node-smoke.mjs
+include package.json package-lock.json
+include packages/cli/package.json packages/cli/README.md packages/cli/prepare.cjs packages/cli/workspace.cjs packages/cli/workspace.d.cts packages/cli/src/*.cjs
+include examples/node_library/*.mjs examples/node_library/*.ts examples/node_library/*.json
+include examples/node_library/.chartmaker/project.json
+include packages/core/*.json packages/core/*.md packages/core/*.cjs packages/core/*.mjs packages/core/*.ts packages/core/*.mts
+include tests/js/*.cjs tests/js/*.mjs tests/js/*.mts
+include packages/node/package.json packages/node/*.md packages/node/*.cjs packages/node/*.mjs packages/node/*.ts packages/node/*.mts
+include examples/node_host/*.mjs
+include integration/vue-smoke.mjs
+include packages/reader/package.json packages/reader/*.md packages/reader/*.cjs packages/reader/*.ts
+include packages/vue/package.json packages/vue/*.md packages/vue/*.cjs packages/vue/*.ts packages/vue/*.mjs
+include examples/vue_host/*.vue examples/vue_host/*.mjs
+include examples/vue_library/*.vue examples/vue_library/*.json examples/vue_library/.chartmaker/project.json
+include examples/rehearse_joint.mjs examples/joint_library/README.md
+include examples/joint_library/rule.json examples/joint_library/cases.json examples/joint_library/.chartmaker/project.json
+include examples/joint_library/frontend/*.vue examples/joint_library/frontend/*.mjs
+include examples/joint_library/backend/*.mjs examples/joint_library/shared/*.mjs

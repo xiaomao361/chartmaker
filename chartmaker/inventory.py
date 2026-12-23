@@ -2,6 +2,7 @@
 
 from .render import _md
 from .schema import _id, _list, _object, _require, _text
+from .workflows import validate_workflows, workflow_markdown
 
 
 _STATUS = {
@@ -25,7 +26,7 @@ def inventory(manifest, catalog):
     """Validate a project manifest and report coverage against a validated rule catalog."""
     keys = ("schema", "name", "overview", "flow", "modules", "rules", "sources", "external")
     details = ("concepts", "structure", "relationships")
-    _object(manifest, "project", keys, details)
+    _object(manifest, "project", keys, (*details, "workflows"))
     for key in details:
         _texts(manifest.get(key, []), "project." + key, empty=True)
     _require(type(manifest["schema"]) is int and manifest["schema"] == 1,
@@ -94,7 +95,7 @@ def inventory(manifest, catalog):
             "questions": questions,
         })
 
-    return {
+    report = {
         "name": manifest["name"],
         "overview": manifest["overview"],
         "flow": list(manifest["flow"]),
@@ -106,12 +107,21 @@ def inventory(manifest, catalog):
         "references": references,
         "unlisted": sorted(rule_id for rule_id, links in references.items() if not links),
     }
+    if "workflows" in manifest:
+        report["workflows"] = validate_workflows(manifest["workflows"], module_ids, catalog)
+    return report
 
 
 def render_map(report):
     """Render a human-readable map with the scope, gaps and rule references visible."""
     lines = [f"# {_md(report['name'])}", "", _md(report["overview"]), "", "## 业务主流程", ""]
     lines.extend(f"{i}. {_md(step)}" for i, step in enumerate(report["flow"], start=1))
+    if report.get("workflows"):
+        lines.extend(["", "## 模块流程", ""])
+        names = {module["id"]: module["name"] for module in report["modules"]}
+        for workflow in report["workflows"]:
+            lines.extend(workflow_markdown(workflow, names[workflow["module"]]))
+            lines.append("")
     lines.extend(["", "## 模块与覆盖", "", report["scope"]])
     for module in report["modules"]:
         total = module["total"] if module["total"] is not None else "未知"

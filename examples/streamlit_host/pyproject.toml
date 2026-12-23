@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chartmaker-streamlit-host"
-version = "0.1.0"
+version = "0.5.1"
 description = "Synthetic lending example embedded in a Streamlit host"
 requires-python = ">=3.10"
-dependencies = ["chartmaker[streamlit]>=0.1.0"]
+dependencies = ["chartmaker[streamlit]>=0.5.1"]
 
 [tool.setuptools]
 packages = ["chartmaker_streamlit_host"]

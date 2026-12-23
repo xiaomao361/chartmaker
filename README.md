@@ -8,7 +8,7 @@
 
 Chartmaker evaluates ordered JSON rules and shows the path each input took. It generates decision tables, Mermaid flowcharts, and comparisons you can review alongside a code change.
 
-[中文使用指南](docs/guide.zh-CN.md) · [Example report](examples/library/report.md) · [Contributing](CONTRIBUTING.md) · [CC0 1.0](LICENSE)
+[中文使用指南](docs/guide.zh-CN.md) · [Example report](examples/library/report.md) · [Python installation](#install-the-python-cli) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [CC0 1.0](LICENSE)
 
 ## Try it in a minute
 
@@ -38,7 +38,51 @@ python3 -m chartmaker demo
 
 For machine-readable comparisons, add `--json` to `compare`. Check `coverage` before interpreting counts. Small finite domains can be exhaustive (`complete`). Time ranges may use boundary samples (`partial`). Incompatible rule definitions can be displayed separately (`display_only`).
 
-## Install the CLI
+## Use the Node.js core
+
+The local [@chartmaker/core package](packages/core/README.md) supports CommonJS, ESM and TypeScript. It runs without Python. Build the development tarball from the checkout with Node.js 20+ and npm. The following commands install it in a disposable project and compare the library examples.
+
+```sh
+mkdir -p build
+demo=$(mktemp -d "$PWD/build/core-demo.XXXXXX")
+npm pack ./packages/core --pack-destination "$demo"
+(
+  cd "$demo"
+  npm init -y
+  npm install --offline --ignore-scripts --no-audit --no-fund ./chartmaker-core-*.tgz
+  node --input-type=module <<'JS'
+import { readFileSync } from "node:fs";
+import { parseRule, compare } from "@chartmaker/core";
+const read = id => parseRule(readFileSync("../../examples/library/" + id + ".json", "utf8"));
+const report = compare(read("A"), read("C"));
+console.log(report.coverage, report.counts.changed); // complete 1
+JS
+)
+```
+
+The core reads and serializes validated bundles. Use the separate CLI for source associations and review records.
+
+## Review a JavaScript, TypeScript or Vue project
+
+The [Node CLI](packages/cli/README.md) uses the TypeScript syntax tree to inspect registered definitions without executing host code. Try the synthetic [Node library](examples/node_library) from the workspace root with Node.js 20+ and npm.
+
+```sh
+npm ci
+node --test examples/node_library/lending.test.mjs
+./node_modules/.bin/cm map examples/node_library
+./node_modules/.bin/cm review examples/node_library desk.ts
+./node_modules/.bin/cm verify examples/node_library --mode warn --json
+```
+
+Expect five associations and `needs_review` before the first bound review. Both `cm` and `chartmaker` point to the same local executable. Use a project-local installation to avoid conflicts with other tools. See [installation, scope and the Node/Vue plan](docs/node-vue.zh-CN.md#cli) for the two local tarballs, AST coverage, history, and checks. For Vue single-file components, add `@vue/compiler-sfc` 3.5.x to your development dependencies. Try `./node_modules/.bin/cm map examples/vue_library`. Changing a registered button binding from `:disabled="!canBorrow"` to `:disabled="canBorrow"` triggers review even when the function stays unchanged. Check template gaps for complex expressions and unlinked conditions.
+
+## Review one rule across Vue and Node
+
+Run `npm run demo:joint` after `npm ci`. The [synthetic library](examples/joint_library/README.md) links one borrowing rule to a Vue button, a Node endpoint, a shared setting and two tests. The demo changes only the button. The CLI separates the changed association from the four unchanged locations to check. The compiled button and the HTTP endpoint then run against the same cases. The demo repairs the discrepancy and compares two recorded versions in a disposable copy.
+
+Use `cm review ROOT PATH` to plan the review and `cm verify ROOT --mode strict --json` to find actual changes against the bound baseline. Each affected rule can include `review_links` alongside `changes`. Keep both in development tools. See the [joint review guide](docs/node-vue.zh-CN.md#joint).
+
+## Install the Python CLI
 
 Run the following from the repository root on macOS or Linux. Use a virtual environment if you want to run Chartmaker alongside another project.
 
@@ -46,10 +90,11 @@ Run the following from the repository root on macOS or Linux. Use a virtual envi
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
-chartmaker --help
+chartmaker --version
+chartmaker demo
 ```
 
-The installed command accepts paths to your own rules. The bundled examples and the `demo` command use files from the source checkout. Writing review records and snapshots requires a POSIX filesystem with directory locking.
+Once 0.5.1 is published on PyPI, you can install it with `python -m pip install 'chartmaker==0.5.1'` in a virtual environment. The demo works from any directory. For your own files, run `chartmaker check path/to/rule.json`. Writing review records and snapshots requires POSIX directory operations and file locking.
 
 ## Review a Python project
 
@@ -73,7 +118,59 @@ A project can keep snapshots in version control and export a self-contained read
 chartmaker diff examples/streamlit_host/library.json --before A --after C
 ```
 
-Snapshots describe recorded decisions. Deployment and business approval are tracked separately. To embed the optional read-only viewer, install `python -m pip install '.[streamlit]'` from the checkout and follow the [Streamlit example](examples/streamlit_host/app.py). The host controls access. Keep bundles outside public static directories.
+Snapshots describe recorded decisions. Deployment and business approval are tracked separately.
+
+## Embed a rule explorer
+
+Chartmaker 0.5.1 packages a single dependency-free HTML/CSS/JS reader. Start with a module workflow, follow labeled branches and review loops, then open a linked rule. Inspect exact intervals or try sample inputs to highlight the actual path. Return to the selected step without losing the map position. Expand the full table for supporting details. The host controls registration, authorization and access to private snapshots. Evaluation, simulation and comparison run in the page. No separate Chartmaker server is required.
+
+Install `python -m pip install '.[streamlit]'` or `python -m pip install '.[fastapi]'` from this checkout. In an already authorized Streamlit view, read the private `.chartmaker/history.json` with two lines.
+
+```python
+from chartmaker.reader import embed_project
+
+embed_project(project_root, enabled=True)
+```
+
+In FastAPI, register the same reader on your existing app. Supply the host's own access check, which receives the request. A disabled mount adds no routes.
+
+```python
+from chartmaker.fastapi import mount_project
+
+mount_project(app, project_root, enabled=feature_enabled, authorize=can_read)
+```
+
+On Node.js 20+, install the local [@chartmaker/node](packages/node/README.md) and core archives. Use [native HTTP or Express](examples/node_host/host.mjs) on the existing server. In Express, register the reader after trusted authentication middleware.
+
+```js
+import {mountChartmaker} from "@chartmaker/node";
+
+mountChartmaker(app, {
+  enabled: config.showRules === true,
+  root: config.projectRoot,
+  authorize: req => req.principal?.readRules === true,
+});
+```
+
+The default path is `/rules/`. Production needs only the recorded `.chartmaker/history.json` from the project. [Installation and optional development preview](docs/node-vue.zh-CN.md#node-host) are documented separately.
+
+For Vue 3, install the local [reader](packages/reader/README.md) and [Vue](packages/vue/README.md) packages. Use the [Vite route example](examples/vue_host/rules.mjs) to omit the page from disabled builds. The component fetches the authorized bundle on demand. Change the identity key on every session or permission change, and disable the component on logout.
+
+```vue
+<script setup>
+import {ChartmakerReader} from "@chartmaker/vue";
+import "@chartmaker/reader/style.css";
+defineProps({canRead: Boolean, sessionRevision: [String, Number]});
+</script>
+
+<template>
+  <ChartmakerReader :enabled="canRead" :identity-key="sessionRevision" endpoint="/rules/" />
+</template>
+```
+
+For Java or another host, run `python -m chartmaker.universal chartmaker-web.zip` to export only the five static files. Load `reader.css`, `engine.js`, and `reader.js`, then call `Chartmaker.mount(element, payload)` with an authorized protocol 1 response. Keep project data out of static directories and developer previews off in production.
+
+See the [integration contract](docs/reader-protocol.zh-CN.md), [Streamlit loader example](examples/streamlit_host/app.py), and [FastAPI example](examples/fastapi_host/app.py).
 
 ## More resources
 

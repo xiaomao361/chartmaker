@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "name": "街角图书馆 · Vue",
+  "overview": "合成 Vue 自助借阅界面与服务台界面展示外借限制。",
+  "flow": ["选择馆藏", "判断能否外借", "申请借出"],
+  "modules": [
+    {
+      "id": "loan",
+      "name": "借阅",
+      "summary": "根据馆藏类别展示并校验借阅条件。",
+      "entrypoints": ["BorrowPanel.vue", "LoanValidation.vue", "LoanDesk.vue"],
+      "questions": [
+        {
+          "id": "loan.duration",
+          "question": "这本书可以外借多久？",
+          "rule": "library.loan.duration"
+        }
+      ]
+    }
+  ],
+  "rules": ["A.json"],
+  "sources": ["BorrowPanel.vue", "LoanValidation.vue"],
+  "external": [
+    {
+      "rule": "library.loan.duration",
+      "path": "LoanDesk.vue",
+      "symbol": "computed.canBorrow",
+      "role": "implementation"
+    },
+    {
+      "rule": "library.loan.duration",
+      "path": "LoanDesk.vue",
+      "symbol": "methods.validateLoan",
+      "role": "implementation"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ HOST = Path(__file__).resolve().parents[1] / "examples/streamlit_host"
 
 class HostTests(unittest.TestCase):
     def setUp(self):
-        self.ui = FakeStreamlit({})
+        self.ui = FakeStreamlit()
         self.ui.user = SimpleNamespace(is_logged_in=True, sub="fictional")
         self.ui.title, self.ui.write = Mock(), Mock()
         spec = spec_from_file_location("sample_host", HOST / "app.py")
@@ -37,7 +37,7 @@ class HostTests(unittest.TestCase):
                 self.app.main(self.ui, authorize=auth)
         auth.assert_not_called()
         self.app.load_library.assert_not_called()
-        self.assertEqual(self.ui.labels, [])
+        self.assertFalse(self.ui.documents or self.ui.checkboxes or self.ui.errors)
 
     def test_authorization_must_succeed_before_loading(self):
         with patch.dict(os.environ, {"CHARTMAKER_ENABLED": "1",
@@ -50,7 +50,10 @@ class HostTests(unittest.TestCase):
                 self.app.main(self.ui, authorize=Mock(side_effect=RuntimeError("not available")))
                 self.app.main(self.ui, authorize=lambda _: "yes")
                 loader.assert_not_called()
+                self.assertFalse(self.ui.documents or self.ui.checkboxes or self.ui.errors)
             self.ui.user = SimpleNamespace(is_logged_in=True, sub="fictional")
             self.app.main(self.ui)
             self.assertFalse(self.ui.errors)
-            self.assertIn("街角图书馆", self.ui.output)
+            self.assertEqual(self.ui.payload["bundle"]["versions"][-1]["project"]["name"], "街角图书馆")
+            self.assertIs(self.ui.payload["developer"], False)
+            self.assertNotIn("workspace", self.ui.payload)

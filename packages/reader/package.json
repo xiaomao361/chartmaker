@@ -1,0 +1,34 @@
+{
+  "name": "@chartmaker/reader",
+  "version": "0.9.0-dev.0",
+  "description": "Shared Chartmaker browser reader and static resources",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaomao361/chartmaker.git",
+    "directory": "packages/reader"
+  },
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./style.css": "./web/reader.css",
+    "./web/*": "./web/*"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "web/index.html",
+    "web/reader.css",
+    "web/engine.js",
+    "web/reader.js",
+    "web/boot.js"
+  ],
+  "scripts": {
+    "prepack": "node prepare.cjs"
+  }
+}

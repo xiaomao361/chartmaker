@@ -4,7 +4,7 @@ import html
 import re
 
 from .engine import resolve
-from .schema import MAX_INT
+from .schema import MAX_INT, enum_keys
 
 
 _UNITS = {"day": "天", "hour": "小时", "minute": "分钟", "second": "秒"}
@@ -42,6 +42,12 @@ def _label(spec, value):
         return spec.get("labels", {}).get(str(value).lower(), "是" if value else "否")
     if spec.get("type") == "duration":
         return f"{value} {_UNITS[spec['unit']]}"
+    if spec.get("decimal_places") and type(value) is int:
+        places = spec["decimal_places"]
+        whole, fraction = divmod(abs(value), 10**places)
+        digits = f"{fraction:0{places}d}".rstrip("0")
+        sign = "-" if value < 0 else ""
+        return f"{sign}{whole}.{digits}" if digits else f"{sign}{whole}"
     return str(value)
 
 
@@ -60,6 +66,21 @@ def format_inputs(rule, inputs):
         known.append(f"{spec['label']}：{value}")
     known.extend(f"{key}：{value}" for key, value in inputs.items() if key not in rule["inputs"])
     return "，".join(known) or "无输入"
+
+
+def format_comparison_inputs(before, after, row):
+    """Describe a comparison row using each applicable version's display scale."""
+    inputs = row["inputs"]
+    if row["kind"] == "removed":
+        return format_inputs(before, inputs)
+    current = format_inputs(after, inputs)
+    if row["kind"] != "added" and any(
+        before["inputs"][key].get("decimal_places") != after["inputs"][key].get("decimal_places")
+        for key in inputs
+    ):
+        previous = format_inputs(before, inputs)
+        return f"起点（{previous}） → 目标（{current}）"
+    return current
 
 
 def format_result(rule, result):
@@ -92,6 +113,48 @@ def _operand(rule, spec, operand):
     return value
 
 
+def parameter_labels(rule) -> dict[str, str]:
+    """Format parameter values according to the fields that reference them."""
+    uses = {key: {} for key in rule["parameters"]}
+
+    def record(group, key, operand):
+        if isinstance(operand, dict):
+            uses[operand["param"]][(group, key)] = rule[group][key]
+
+    def visit(condition):
+        if "input" in condition:
+            record("inputs", condition["input"], condition["value"])
+        elif "not" in condition:
+            visit(condition["not"])
+        else:
+            for child in condition.get("all", condition.get("any")):
+                visit(child)
+
+    for branch in rule["branches"]:
+        visit(branch["when"])
+    for branch in [*rule["branches"], rule["default"]]:
+        for key, operand in branch["result"].items():
+            record("outputs", key, operand)
+
+    labels = {}
+    for key, parameter in rule["parameters"].items():
+        value = parameter["value"]
+        fields = uses[key]
+        scales = {spec.get("decimal_places", 0) for spec in fields.values()}
+        if not any(scales):
+            labels[key] = _label(parameter, value)
+            continue
+        texts = [_label(spec, value) for spec in fields.values()]
+        if len(scales) == 1 and len(set(texts)) == 1:
+            labels[key] = texts[0]
+        else:
+            labels[key] = "，".join(
+                f"{'输入' if group == 'inputs' else '输出'} {spec['label']}：{_label(spec, value)}"
+                for (group, _), spec in fields.items()
+            )
+    return labels
+
+
 def _condition(rule, condition):
     if "all" in condition:
         return "（" + " 且 ".join(_condition(rule, item) for item in condition["all"]) + "）"
@@ -118,13 +181,15 @@ def _branch_result(rule, branch):
 def _domain(spec):
     input_type = spec["type"]
     if input_type == "enum":
-        values = "、".join(f"{label}（{value}）" for value, label in spec["values"].items())
+        values = "、".join(f"{spec['values'][key]}（{key}）" for key in enum_keys(spec))
     elif input_type == "boolean":
         values = "、".join(_label(spec, value) for value in (True, False))
     else:
         lower = spec.get("min", 0 if input_type == "duration" else -MAX_INT)
         upper = spec.get("max", MAX_INT)
-        values = f"整数，不低于 {_label(spec, lower)}，不超过 {_label(spec, upper)}"
+        places = spec.get("decimal_places")
+        precision = f"最多 {places} 位小数" if places else "整数"
+        values = f"{precision}，不低于 {_label(spec, lower)}，不超过 {_label(spec, upper)}"
     if spec.get("nullable"):
         values += "，允许空值"
         if "null_label" in spec:
@@ -167,8 +232,9 @@ def describe(rule):
         lines.append(_table_row(spec["label"], _domain(spec)))
     if rule["parameters"]:
         lines.extend(["", "## 参数和来源", "", "| 参数 | 取值 | 来源 |", "| --- | --- | --- |"])
+        labels = parameter_labels(rule)
         for key, spec in rule["parameters"].items():
-            lines.append(_table_row(f"{spec['label']}（{key}）", _label(spec, spec["value"]), spec["source"]))
+            lines.append(_table_row(f"{spec['label']}（{key}）", labels[key], spec["source"]))
     for key, title in (("exceptions", "例外"), ("sources", "依据"), ("references", "关联规则")):
         if notes.get(key):
             lines.extend(["", f"## {title}", "", *[f"- {_md(item)}" for item in notes[key]]])
@@ -250,16 +316,14 @@ def impact(before, after, report):
             "| --- | --- | --- | --- |",
         ])
         for row in rows:
-            input_rule = before if row["kind"] == "removed" else after
-            lines.append(_table_row(format_inputs(input_rule, row["inputs"]),
+            lines.append(_table_row(format_comparison_inputs(before, after, row),
                                     format_result(before, row["before"]), format_result(after, row["after"]),
                                     _difference(before, after, row)))
     affected = [row for row in rows if row["kind"] != "unchanged"]
     if affected:
         lines.extend(["", "## 受影响输入的命中路径"])
         for row in affected:
-            input_rule = before if row["kind"] == "removed" else after
-            lines.extend(["", f"### {_md(format_inputs(input_rule, row['inputs']))}", "",
+            lines.extend(["", f"### {_md(format_comparison_inputs(before, after, row))}", "",
                           f"- {old_version}：{_md(_path_text(before, row['before']))}",
                           f"- {new_version}：{_md(_path_text(after, row['after']))}"])
     return "\n".join(lines) + "\n"

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "name": "街角图书馆",
+  "overview": "读者选书后查询能否外借和借期。借阅结果取决于馆藏类别、会员等级与判断顺序。",
+  "flow": [
+    "选择馆藏",
+    "判断借期",
+    "登记借出",
+    "办理归还"
+  ],
+  "concepts": [
+    "仅供阅览表示馆藏的使用限制。能否外借还取决于限制和会员待遇的判断顺序。",
+    "借期决定一本书能借多久，在借上限决定能同时借几本。"
+  ],
+  "structure": [
+    "自助借阅和服务台代查共用借期判断。归还时另行核对是否逾期。"
+  ],
+  "relationships": [
+    "每次申请关联一位会员与一份馆藏。允许外借时返回借期，拒绝时借期不适用。"
+  ],
+  "modules": [
+    {
+      "id": "catalog",
+      "name": "选书",
+      "summary": "提供馆藏类别。可检索条件尚待盘点。",
+      "entrypoints": [
+        "馆藏检索"
+      ]
+    },
+    {
+      "id": "loan",
+      "name": "借阅",
+      "summary": "按馆藏类别与会员等级计算借期，借出时另行核对在借数量。",
+      "entrypoints": [
+        "lending.mjs · offer"
+      ],
+      "questions": [
+        {
+          "id": "loan.duration",
+          "question": "这本书可以外借多久？",
+          "rule": "library.loan.duration"
+        },
+        {
+          "id": "loan.quota",
+          "question": "最多可以同时借几本书？"
+        }
+      ]
+    },
+    {
+      "id": "desk",
+      "name": "服务台",
+      "summary": "工作人员代查相同的借期规则。",
+      "entrypoints": [
+        "desk.ts · Desk.offer"
+      ],
+      "questions": [
+        {
+          "id": "desk.duration",
+          "question": "服务台代查时告知几天借期？",
+          "rule": "library.loan.duration"
+        }
+      ]
+    },
+    {
+      "id": "return",
+      "name": "归还",
+      "summary": "接收还书并判断是否逾期。",
+      "entrypoints": [
+        "归还登记"
+      ],
+      "questions": [
+        {
+          "id": "return.late",
+          "question": "如何判断逾期？"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "A.json"
+  ],
+  "sources": [
+    "lending.mjs",
+    "lending.test.mjs"
+  ],
+  "external": [
+    {
+      "rule": "library.loan.duration",
+      "path": "desk.ts",
+      "symbol": "Desk.offer",
+      "role": "implementation"
+    }
+  ]
+}

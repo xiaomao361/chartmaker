@@ -12,6 +12,32 @@
       "questions": [{"id": "loan.duration", "question": "这本书可以外借多久？"}]
     }
   ],
+  "workflows": [
+    {
+      "id": "loan.request",
+      "title": "一次借阅申请",
+      "module": "loan",
+      "start": "receive",
+      "nodes": [
+        {"id": "receive", "label": "收到借阅申请", "kind": "start"},
+        {"id": "confirmed", "label": "馆藏已核实？", "kind": "decision"},
+        {"id": "check", "label": "重新核对馆藏", "kind": "step", "tone": "warning"},
+        {"id": "eligible", "label": "允许外借？", "kind": "decision", "detail": "核对阅览限制与借期，登记具体规则后关联到本节点。"},
+        {"id": "lend", "label": "登记借阅", "kind": "step"},
+        {"id": "done", "label": "借阅完成", "kind": "end", "tone": "success"},
+        {"id": "denied", "label": "拒绝外借", "kind": "end", "tone": "danger"}
+      ],
+      "edges": [
+        {"from": "receive", "to": "confirmed"},
+        {"from": "confirmed", "to": "eligible", "label": "是"},
+        {"from": "confirmed", "to": "check", "label": "否"},
+        {"from": "check", "to": "confirmed", "label": "复核后", "back": true},
+        {"from": "eligible", "to": "lend", "label": "是"},
+        {"from": "eligible", "to": "denied", "label": "否"},
+        {"from": "lend", "to": "done"}
+      ]
+    }
+  ],
   "rules": [],
   "sources": [],
   "external": []

@@ -1,0 +1,28 @@
+{
+  "name": "@chartmaker/node",
+  "version": "0.8.0-dev.0",
+  "description": "Host the Chartmaker reader on an existing Node HTTP or Express server",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaomao361/chartmaker.git",
+    "directory": "packages/node"
+  },
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {"types": "./index.d.mts", "default": "./index.mjs"},
+      "require": {"types": "./index.d.ts", "default": "./index.cjs"}
+    }
+  },
+  "engines": {"node": ">=20"},
+  "files": ["index.cjs", "index.mjs", "index.d.ts", "index.d.mts", "payload.cjs", "assets.cjs",
+    "web/index.html", "web/engine.js", "web/reader.js", "web/reader.css", "web/boot.js"],
+  "dependencies": {"@chartmaker/core": "0.6.0-dev.1"},
+  "scripts": {
+    "prepack": "node prepare.cjs",
+    "test": "node ../../integration/node-smoke.mjs"
+  }
+}

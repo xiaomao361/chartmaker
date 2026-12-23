@@ -4,28 +4,42 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chartmaker"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Deterministic business-rule analysis and version comparison"
-readme = "README.md"
+readme = "PYPI.md"
 license = "CC0-1.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["business-rules", "decision-tables", "mermaid", "rule-engine"]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: POSIX",
+    "Operating System :: MacOS :: MacOS X",
+    "Topic :: Software Development :: Quality Assurance",
+]
 
 [project.urls]
 Repository = "https://github.com/xiaomao361/chartmaker"
 Documentation = "https://github.com/xiaomao361/chartmaker/blob/main/docs/guide.zh-CN.md"
 Issues = "https://github.com/xiaomao361/chartmaker/issues"
+Changelog = "https://github.com/xiaomao361/chartmaker/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 streamlit = ["streamlit>=1.42"]
+fastapi = ["fastapi>=0.115"]
 
 [project.scripts]
 chartmaker = "chartmaker.__main__:main"
 
 [tool.setuptools]
+include-package-data = false
 packages = ["chartmaker", "chartmaker.assets"]
 package-dir = {"chartmaker.assets" = "skills/chartmaker-maintain/assets"}
 
+[tool.setuptools.dynamic]
+version = {attr = "chartmaker.__version__"}
+
 [tool.setuptools.package-data]
+"chartmaker" = ["web/*.html", "web/*.css", "web/*.js", "demo/*.json"]
 "chartmaker.assets" = ["*.json", "*.md"]

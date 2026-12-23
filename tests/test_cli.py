@@ -4,6 +4,8 @@ import subprocess
 import sys
 import unittest
 
+from chartmaker import __version__
+
 ROOT = Path(__file__).resolve().parents[1]
 A = "examples/library/A.json"
 C = "examples/library/C.json"
@@ -17,6 +19,17 @@ def cli(*args):
 
 
 class CommandTests(unittest.TestCase):
+    def test_version(self):
+        result = cli("--version")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), f"chartmaker {__version__}")
+
+    def test_packaged_rules_match_library(self):
+        for name in ("A.json", "B.json", "C.json"):
+            with self.subTest(name=name):
+                self.assertEqual((ROOT / "chartmaker/demo" / name).read_bytes(),
+                                 (ROOT / "examples/library" / name).read_bytes())
+
     def test_demo(self):
         demo = cli("demo")
         self.assertEqual(demo.returncode, 0, demo.stderr)

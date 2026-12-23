@@ -1,6 +1,6 @@
 # Chartmaker（海图师）中文使用指南
 
-Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说明，并提供源码关联、变更复查、项目历史与嵌入式阅读器。核心使用 Python 3.10+ 标准库，嵌入阅读器时另装 Streamlit。
+Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说明，并提供源码关联、变更复查、项目历史与嵌入式阅读器。Python 工具使用 Python 3.10+ 标准库。[Node.js 核心包](node-vue.zh-CN.md#core) 可独立进行规则计算和阅读包读写。[Node CLI](node-vue.zh-CN.md#cli) 负责 JS / TS 和 Vue 单文件组件的源码关联、技术核对与版本维护。阅读器可由 Streamlit、FastAPI 或 Node.js 交付，也可[嵌入 Vue 3](node-vue.zh-CN.md#vue)。同仓库的 Vue 按钮和 Node 接口可按稳定规则 ID [联合复核](node-vue.zh-CN.md#joint)。
 
 本指南面向业务规则的开发和维护人员，命令默认在仓库根目录运行。安装说明见[安装与嵌入](#installation)。
 
@@ -30,7 +30,14 @@ Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说
 
 ## 快速体验
 
-在仓库根目录直接运行借阅演示和单元测试。
+在 macOS 或 Linux 的 Python 3.10+ 虚拟环境中，发布前从源码根目录运行 `python -m pip install .`。0.5.1 发布到 PyPI 后，可直接运行 `python -m pip install 'chartmaker==0.5.1'`。安装后在任意空目录即可试用。
+
+```sh
+chartmaker --version
+chartmaker demo
+```
+
+借阅演示自带三份虚构规则。后续使用 `examples/` 路径的命令和单元测试需要源码。也可在仓库根目录直接运行演示和测试。
 
 ```sh
 python3 -m chartmaker demo
@@ -83,6 +90,14 @@ python3 -m chartmaker compare examples/library/A.json examples/library/B.json --
 
 枚举 `enum` 用 `values` 将字符串映射为标签。布尔 `boolean` 使用 JSON 布尔值，可在 `labels` 中同时定义 `true`、`false` 的标签。整数 `integer` 与非负整数时长 `duration` 支持可选的闭区间 `min`、`max`，绝对值最大为 2⁵³−1。时长须声明 `unit`，可选 `day`、`hour`、`minute`、`second`，不会自动换算。
 
+从 0.2.0 起，只有 `inputs` 下的 `integer` 可以声明 `decimal_places`，取值为 1 到 15 的整数。例如下面的重量允许留空，输入 `1.025` 时，阅读器精确转换为 `1025`，零与空值分别处理。
+
+```json
+{"weight": {"type": "integer", "label": "重量（千克）", "decimal_places": 3, "min": 0, "nullable": true}}
+```
+
+`min`、`max`、条件、参数、命令行输入和引擎接口仍使用原始整数。试算接收普通十进制文本，不接受指数、超限值或超出精度的小数，不做舍入。条件、图、参数表和命中路径按引用的输入显示小数。一个参数若被多种精度引用，表中按字段分别列出。精度只改变显示与试算换算，行为摘要不变，规则文件变化仍须技术复核。跨版比较对齐原始整数，精度变化时列出各版本显示值。使用该字段前请同步升级校验和阅读环境，旧版会拒绝未知字段。
+
 条件形如 `{"input":"age","op":"gte","value":{"param":"limit"}}`。所有类型支持 `eq`、`ne`，整数和时长还支持 `lt`、`lte`、`gt`、`gte`。比较值可用字面量或参数。用 `{"all":[...]}`、`{"any":[...]}` 或 `{"not":条件}` 嵌套，前两种组合的数组至少包含一项，组合中的并列条件在同一判定节点展示。最大条件嵌套深度为 32。仅 `nullable: true` 允许显式 `null`，可通过 `null_label` 指定含义。空值可以判等，空输入值与数字比较大小时为假，大小比较的目标值必须是非空数字。
 
 进入任何分支前先校验整组输入。非对象输入返回 `invalid_inputs` 问题。缺字段、超出有效范围、额外字段分别返回 `missing`、`invalid`、`unexpected` 问题。合法默认路径会记录默认分支命中。路径只记录实际访问的分支。
@@ -96,6 +111,8 @@ python3 -m chartmaker compare examples/library/A.json examples/library/B.json --
 | `complete` | 两版输入域一致，所有有效组合均已求值。 |
 | `partial` | 输入范围变化、边界采样、截断或存在未知结果。只统计已列出的组合，不能据此推断其余组合无变化。 |
 | `display_only` | 规则 ID、输入或输出字段、类型或单位不匹配。报告列出原因，分别用 `show` 阅读。 |
+
+0.3.0 统一枚举采样顺序。按 JavaScript 对象键顺序，十进制数组索引键（`0` 到 `4294967294`，无多余前导零）先按数值升序排列，其他键保留登记顺序。纯数字键混排时，达到上限后的样本可能与旧版不同，单组求值不变。
 
 小范围按笛卡尔积穷举，默认上限 256 组，`--limit` 接受 1 至 10000。超限时整数和时长取两版联合阈值、已声明端点、零点及其相邻整数，按各自有效域过滤。共同、新增、移除三类交替取样，避免组合出两版都不接受的输入。仅共同域内已知的结构化结果参与变化统计。域外一侧保留未知，新增和移除单列。
 
@@ -297,7 +314,43 @@ ROOT 代表宿主根目录。第一条新建基线。修改并核对工作区的
 
 ### 安装与嵌入
 
-在 Python 3.10+ 的虚拟环境中，从仓库根目录安装。仅用核心时运行 `python3 -m pip install .`，需要阅读器时运行 `python3 -m pip install '.[streamlit]'`。下例的 `can_read` 由宿主提供，只有当前用户已有权限时才返回布尔真值。
+从 0.3.0 起，宿主交付同一套 HTML、CSS 和 JavaScript 阅读器。Streamlit、FastAPI 和 [Node.js 原生 HTTP / Express](node-vue.zh-CN.md#node-host) 使用[通用阅读器协议](reader-protocol.zh-CN.md)，文档也给出 [Vue 3 嵌入](node-vue.zh-CN.md#vue)和 Java 的复用方式。页面在本地计算试算、比较和模拟。以下先介绍 Streamlit。
+
+在 Python 3.10+ 的虚拟环境中，按宿主选择一项安装。项目复查记录和快照写入依赖 POSIX 目录操作与文件锁，完整维护流程使用 macOS 或 Linux。
+
+| 用途 | 从源码根目录安装 | 0.5.1 发布后从 PyPI 安装 |
+| --- | --- | --- |
+| 规则分析和命令行 | `python -m pip install .` | `python -m pip install 'chartmaker==0.5.1'` |
+| Streamlit | `python -m pip install '.[streamlit]'` | `python -m pip install 'chartmaker[streamlit]==0.5.1'` |
+| FastAPI | `python -m pip install '.[fastapi]'` | `python -m pip install 'chartmaker[fastapi]==0.5.1'` |
+
+FastAPI 由宿主提供 ASGI 服务器。Streamlit 宿主仅在启用后注册入口，进入时再核实当前用户权限。使用标准项目目录时，在授权通过的页面中调用一次即可。
+
+```python
+from chartmaker.reader import embed_project
+
+embed_project(project_root, enabled=True)
+```
+
+默认只读项目目录内的 `.chartmaker/history.json`，也可只交付这个文件及其相对目录。调用返回布尔值，关闭、加载或 iframe 交付失败时返回 `False`，返回 `True` 仅证明宿主已交付文档。宿主无需自行绘制页面。首页可按模块进入业务问题，也可选择全部规则查看未关联问题的定义。范围统计按已识别问题计数，技术与业务状态按规则计数。条件试算使用当前阅读版本，展示命中前的判断、命中分支和后续跳过的路径。
+
+### 从业务链路进入规则
+
+0.5.0 允许在项目清单中用 `workflows` 描述模块里的完整业务链路。先跟踪一个对象如何进入模块、经历哪些判断、在哪一步汇合或复查、最终到哪里，再把需要单独核实的判断关联到规则。可从[借阅申请模板](../skills/chartmaker-maintain/assets/project.json)开始，字段和回边约束见[流程协议](reader-protocol.zh-CN.md#workflows)。
+
+运行 `map ROOT` 查看带 Mermaid 图的地图。若只补录已有链路，在获准收口后以最新正式版本号执行 `snapshot ROOT 最新正式版本号`。第一次地图变化会返回 `coverage_updated`，重复运行返回 `unchanged`。确认正式版本数量不变，`export ROOT` 的当前清单含新图。若规则行为同时发生变化，沿用已有版本号将失败，须按正常业务版本流程核对。
+
+首页默认显示首条链路。可切换链路、展开整体流程或从模块查看所属图。选择图中节点可以查看说明、进入规则或另一条链路。通过返回链接回到所选节点。宽图可切换为原始大小并横向滚动。无链路的旧清单仍从整体流程进入模块。
+
+**规则图解**。图中从上往下判断，命中后向右返回，未命中顺着向下的箭头继续。默认返回仅适用于有效输入，缺失或无效直接走未知。长规则先按类别聚焦，序号对应原始判断顺序。可展开全部分支、完整决策表、说明与依据。单条短例外直接显示，其他例外可按数量展开。
+
+输入条件后，图中高亮实际经过的路径与结果。复合条件的“未算”表示已短路。切回判断依据再试算时，保留本条规则的分类和输入文本。切换规则、版本或重新挂载时清空，不写入浏览器存储。数值区间按分界排列，宽度不表示数值跨度。空值单独显示，其他必要条件未确定时不推断区间去向。
+
+正式版本由 `versions` 按登记顺序提供，默认比较最近两份。若仅有一版且有 `working`，可对照当前清单。没有行为变化的补录清单不增加正式版本，早期没收录的规则没有可推断的历史结果。自定义加载器若返回含行为变化的 `working`，页面标为工作版预览。
+
+**开发预览** 由宿主另行授权，仅在本地开发环境传 `developer=True`。默认仍先读登记版本。在 Streamlit 勾选“加载工作区预览”才读取项目定义及关联源码，执行只读警告检查，并与最新登记清单（含补录）比较。选择“模拟改动”可在内存中替换某条路径的单项输出，比较覆盖范围并试算，不会改动原包、源码、核对记录或确认状态。请使用示例输入，不在页面中填写真实个人信息。请勿从查询参数或页面控件决定开发权限或项目根目录。
+
+自定义私有包保留原有 `embed` 调用。下例的 `can_read` 由宿主提供，只有当前用户已有权限时才返回布尔真值。
 
 ```python
 import os
@@ -313,7 +366,9 @@ def render_rules(can_read):
                  load=lambda: load_bundle(Path(__file__).with_name("library.json")))
 ```
 
-开关缺省关闭。启用时加载器只读取宿主私有包内文件。阅读器不创建独立页面、路由或服务，没有确认、核对、快照写入入口。配置和访问控制由宿主掌握。不要把阅读包放在静态目录、自动发现的页面目录或下载接口。关闭入口并不能阻止有服务器文件读取权限的人检查安装包。
+自定义加载器返回已解析的阅读包。给 `embed` 增加 `developer=True` 可使用模拟，同时传 `workspace=project_root` 才提供工作区预览。开发模式需要保证私有包与项目根目录属于同一项目。
+
+开关缺省关闭。启用时加载器只读取宿主私有包内文件。Streamlit 适配器不创建独立页面、路由或服务，没有确认、核对、快照写入入口。配置和访问控制由宿主掌握。不要把阅读包放在静态目录、自动发现的页面目录或下载接口。关闭入口并不能阻止有服务器文件读取权限的人检查安装包。
 
 [示例宿主](../examples/streamlit_host/app.py)在开关打开后还会核实宿主已登录身份和授权范围。例中使用宿主身份的 sub 和 `CHARTMAKER_READER_SUBJECTS` 列表，身份或名单缺失时拒绝展示。接入真实宿主时复用原权限判断。阅读包对展示字段做结构校验，拦截常见路径与凭据模式。自由文本仍需交付前人工复核，不要填写内部实现、凭据或真实个人数据。
 

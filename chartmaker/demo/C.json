@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "library.loan.duration",
+  "version": "C",
+  "name": "这本书可以外借多久？",
+  "notes": {
+    "description": "根据馆藏类别和会员等级确定能否外借及借期。",
+    "exceptions": ["仅供阅览的馆藏限制外借，适用范围取决于判断顺序。"],
+    "sources": ["虚构图书馆借阅办法"],
+    "references": []
+  },
+  "inputs": {
+    "collection": {"label": "馆藏", "type": "enum", "values": {"regular": "普通馆藏", "reference": "仅供阅览"}},
+    "member": {"label": "会员", "type": "enum", "values": {"regular": "普通会员", "premium": "高级会员"}}
+  },
+  "parameters": {
+    "standard_days": {"label": "普通借期", "type": "duration", "unit": "day", "value": 14, "source": "借阅办法第 1 条"},
+    "premium_days": {"label": "高级借期", "type": "duration", "unit": "day", "value": 30, "source": "借阅办法第 2 条"}
+  },
+  "outputs": {
+    "allowed": {"label": "外借", "type": "boolean", "labels": {"true": "允许", "false": "拒绝"}},
+    "days": {"label": "借期", "type": "duration", "unit": "day", "nullable": true, "null_label": "不适用"}
+  },
+  "branches": [
+    {
+      "id": "premium", "label": "高级会员待遇",
+      "when": {"input": "member", "op": "eq", "value": "premium"},
+      "result": {"allowed": true, "days": {"param": "premium_days"}}
+    },
+    {
+      "id": "reading_only", "label": "阅览限制",
+      "when": {"input": "collection", "op": "eq", "value": "reference"},
+      "result": {"allowed": false, "days": null}
+    }
+  ],
+  "default": {
+    "id": "standard", "label": "普通借期",
+    "result": {"allowed": true, "days": {"param": "standard_days"}}
+  }
+}

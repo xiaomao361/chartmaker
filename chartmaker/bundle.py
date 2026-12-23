@@ -11,7 +11,7 @@ PROJECT_KEYS = ("name", "overview", "flow", "concepts", "structure", "relationsh
 # publisher responsibility. Neither host files nor free-form logs are inputs.
 _PRIVATE = re.compile(
     r"(?i)(?:\b[a-z]:[\\/]|(?:^|[\s（(：=])(?:/|~[/\\]|\.\.?[/\\])\S+"
-    r"|[\w.-]+[/\\][\w./\\-]+\.(?:py|sql|env|ini|json|ya?ml)\b"
+    r"|[\w.-]+[/\\][\w./\\-]+\.(?:py|[cm]?[jt]s|vue|sql|env|ini|json|ya?ml)\b"
     r"|(?:api[_-]?key|password|secret|token|密码|密钥)\s*[:=：]\s*\S"
     r"|bearer\s+\S+|-----BEGIN [\w ]*PRIVATE KEY-----|://[^\s/]+:[^\s/]+@)"
 )
@@ -31,6 +31,8 @@ def _check_text(value):
 
 def project_view(report):
     project = {key: report[key] for key in PROJECT_KEYS}
+    if "workflows" in report:
+        project["workflows"] = report["workflows"]
     project["modules"] = []
     for module in report["modules"]:
         public = {key: module[key] for key in ("id", "name", "summary")}
@@ -61,7 +63,7 @@ def validate_snapshot(snapshot, *, working=False):
         _require(type(state["backfill"]) is bool, "补录状态无效")
 
     project = snapshot["project"]
-    _object(project, "project", (*PROJECT_KEYS, "modules"))
+    _object(project, "project", (*PROJECT_KEYS, "modules"), ("workflows",))
     _list(project["modules"], "modules")
     modules = []
     for module in project["modules"]:

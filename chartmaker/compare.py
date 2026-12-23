@@ -3,7 +3,7 @@
 from itertools import product, zip_longest
 
 from .engine import evaluate
-from .schema import MAX_INT, NUMERIC, resolve
+from .schema import MAX_INT, NUMERIC, enum_keys, resolve
 
 MAX_ROWS = 10000
 
@@ -55,7 +55,7 @@ def _boundaries(*rules):
 
 def _values(spec, points):
     if spec["type"] == "enum":
-        values = list(spec["values"])
+        values = enum_keys(spec)
     elif spec["type"] == "boolean":
         values = [False, True]
     else:

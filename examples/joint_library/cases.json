@@ -1,0 +1,5 @@
+[
+  {"collection": "regular", "expected": {"A": true, "B": true}},
+  {"collection": "reference", "expected": {"A": false, "B": false}},
+  {"collection": "archive", "expected": {"A": true, "B": false}}
+]

@@ -45,9 +45,17 @@ def validate_fingerprint(value):
     for link in value["links"]:
         _object(link, "fingerprint.link", (*_FIELDS, "digest"))
         _check_digest(link["digest"])
-        _require(relative_path(link["path"]).suffix == ".py", "指纹关联需要 Python 文件")
+        # Historical review chains can include links from the Node CLI.
+        # Live Python source scanning still accepts only .py definitions.
+        suffix = relative_path(link["path"]).suffix
         _text(link["symbol"], "symbol")
-        _require(all(part.isidentifier() for part in link["symbol"].split(".")), "无效指纹符号")
+        symbol = link["symbol"]
+        if suffix != ".py":
+            _require(suffix in {".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".vue"},
+                     "指纹关联文件类型无效")
+            symbol = symbol.replace("$", "_")
+            symbol = re.sub(r"(?<=[^.])[\u200c\u200d]", "_", symbol)
+        _require(all(part.isidentifier() for part in symbol.split(".")), "无效指纹符号")
         _require(link["role"] in _ROLES, "无效指纹角色")
         _require(link["origin"] in ("marker", "external"), "无效指纹来源")
         identity = _key(link)[:3]

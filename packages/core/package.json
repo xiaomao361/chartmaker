@@ -1,0 +1,45 @@
+{
+  "name": "@chartmaker/core",
+  "version": "0.6.0-dev.1",
+  "description": "Evaluate and compare Chartmaker rules and read project snapshots",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaomao361/chartmaker.git",
+    "directory": "packages/core"
+  },
+  "type": "commonjs",
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.cjs"
+      }
+    }
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.mts",
+    "engine.js",
+    "render.cjs",
+    "parse.cjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepack": "node prepare.cjs",
+    "test": "node ../../integration/core-smoke.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

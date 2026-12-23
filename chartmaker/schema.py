@@ -76,7 +76,46 @@ def accepts(spec, value, *, threshold=False):
     return threshold or spec.get("min", -MAX_INT) <= value <= spec.get("max", MAX_INT)
 
 
-def _field(spec, at, parameter):
+def enum_keys(spec):
+    """Match JS Object.keys for sampling. Array-index keys precede other strings."""
+    indices, rest = [], []
+    for key in spec["values"]:
+        if re.fullmatch(r"0|[1-9][0-9]{0,9}", key) and int(key) < 2**32 - 1:
+            indices.append(key)
+        else:
+            rest.append(key)
+    return sorted(indices, key=int) + rest
+
+
+def parse_number(spec, text):
+    """Convert a numeric field's display text to its exact raw integer or null.
+
+    The field definition must already be validated. Decimal places specify the
+    scale of the display value, with no rounding or floating-point conversion.
+    """
+    _require(spec["type"] in NUMERIC, "需要数值输入")
+    _require(isinstance(text, str), "请输入数值文本")
+    _require(len(text) <= 64, "数值输入过长")
+    text = text.strip()
+    if not text:
+        _require(spec.get("nullable", False), "请填写必填数值")
+        return None
+    match = re.fullmatch(r"([+-]?)([0-9]+)(?:\.([0-9]+))?", text)
+    _require(match is not None, "请输入普通十进制数值")
+    sign, whole, fraction = match.groups()
+    places = spec.get("decimal_places", 0)
+    fraction = fraction or ""
+    _require(len(fraction) <= places,
+             f"最多允许 {places} 位小数" if places else "请输入整数")
+    value = int(whole + fraction.ljust(places, "0"))
+    if sign == "-":
+        value = -value
+    _require(accepts(spec, value), "数值超出有效范围")
+    return value
+
+
+def _field(spec, at, group):
+    parameter = group == "parameters"
     required = ["type", "label"]
     optional = ["nullable", "null_label"]
     if parameter:
@@ -92,6 +131,8 @@ def _field(spec, at, parameter):
         optional += ["min", "max"]
         if kind == "duration":
             required.append("unit")
+        elif group == "inputs":
+            optional.append("decimal_places")
     _object(spec, at, required, optional)
     _text(spec["label"], at + ".label")
     _require(type(spec.get("nullable", False)) is bool, f"{at}.nullable 需要布尔值")
@@ -115,6 +156,10 @@ def _field(spec, at, parameter):
             _require(spec["unit"] in UNITS, f"{at}.unit 无效")
         lo, hi = spec.get("min", floor), spec.get("max", MAX_INT)
         _require(_int(lo) and _int(hi) and floor <= lo <= hi, f"{at} 范围无效")
+        if "decimal_places" in spec:
+            places = spec["decimal_places"]
+            _require(type(places) is int and 1 <= places <= 15,
+                     f"{at}.decimal_places 需要 1 到 15 之间的整数")
     if parameter:
         _text(spec["source"], at + ".source")
         _require(accepts(spec, spec["value"]), f"{at} 参数值无效")
@@ -189,7 +234,7 @@ def validate(rule, *, known_ids=()):
                  f"{group} 需要字段定义")
         for key, spec in fields.items():
             _id(key, group)
-            _field(spec, f"{group}.{key}", group == "parameters")
+            _field(spec, f"{group}.{key}", group)
 
     _list(rule["branches"], "branches")
     seen = set()

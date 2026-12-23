@@ -1,0 +1,78 @@
+name: Check or publish the Python package
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the checked distributions from a matching version tag
+        type: boolean
+        required: true
+        default: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Test rules and examples
+        run: |
+          node --version
+          python -m unittest discover
+          python -m unittest discover -s examples/library
+          python -m unittest discover -s examples/warehouse
+          python -m examples.build_library | cmp - examples/streamlit_host/library.json
+          python -m examples.rehearse_warehouse | cmp - examples/warehouse/results.json
+      - name: Build wheel from sdist and check metadata
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Check release files and installed command
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ "$PUBLISH" = true ]; then
+            python integration/check_release.py dist --ref "$GITHUB_REF"
+          else
+            python integration/check_release.py dist
+          fi
+      - name: Test the installed Streamlit and FastAPI integrations
+        run: |
+          python -m venv "$RUNNER_TEMP/hosts"
+          python_bin="$RUNNER_TEMP/hosts/bin/python"
+          wheel=$(realpath dist/*.whl)
+          "$python_bin" -m pip install "${wheel}[fastapi,streamlit]" ./examples/streamlit_host httpx
+          "$python_bin" -m pip check
+          cd "$(mktemp -d)"
+          "$python_bin" -I -B "$GITHUB_WORKSPACE/integration/installed_smoke.py"
+          "$python_bin" -I -B "$GITHUB_WORKSPACE/integration/fastapi_smoke.py" --example-dir "$GITHUB_WORKSPACE/examples/fastapi_host"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: inputs.publish && github.repository == 'xiaomao361/chartmaker' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/chartmaker/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

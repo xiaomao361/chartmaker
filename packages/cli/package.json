@@ -1,0 +1,41 @@
+{
+  "name": "@chartmaker/cli",
+  "version": "0.10.0-dev.0",
+  "description": "Review registered JavaScript, TypeScript and Vue business rules and project history",
+  "license": "CC0-1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaomao361/chartmaker.git",
+    "directory": "packages/cli"
+  },
+  "type": "commonjs",
+  "bin": {
+    "chartmaker": "src/cli.cjs",
+    "cm": "src/cli.cjs"
+  },
+  "files": [
+    "src/*.cjs",
+    "workspace.cjs",
+    "workspace.d.cts",
+    "AGENTS.fragment.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepack": "node prepare.cjs",
+    "test": "node ../../integration/cli-smoke.mjs"
+  },
+  "dependencies": {
+    "@chartmaker/core": "0.6.0-dev.1",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "@vue/compiler-sfc": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@vue/compiler-sfc": {
+      "optional": true
+    }
+  }
+}

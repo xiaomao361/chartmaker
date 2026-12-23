@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "街角图书馆 · 联合复核",
+  "overview": "合成项目，自助借阅按钮和借阅接口按馆藏类别判断能否外借。",
+  "flow": ["选择馆藏", "判断能否外借", "申请借出"],
+  "modules": [
+    {
+      "id": "loan",
+      "name": "借阅",
+      "summary": "仅供阅览的图书不可借出，归档图书按借阅办法执行。",
+      "entrypoints": ["frontend/BorrowButton.vue", "backend/loan.mjs"],
+      "questions": [
+        {
+          "id": "loan.eligibility",
+          "question": "这本书可以外借吗？",
+          "rule": "library.loan.eligibility"
+        }
+      ]
+    }
+  ],
+  "rules": ["rule.json"],
+  "sources": [
+    "frontend/BorrowButton.vue",
+    "shared/policy.mjs",
+    "frontend/button.test.mjs",
+    "backend/loan.test.mjs"
+  ],
+  "external": [
+    {
+      "rule": "library.loan.eligibility",
+      "path": "backend/loan.mjs",
+      "symbol": "loanHandler",
+      "role": "implementation"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "library.loan.eligibility",
+  "version": "A",
+  "name": "这本书可以外借吗？",
+  "notes": {
+    "description": "普通馆藏可以外借，仅供阅览的图书不可借出，归档图书按借阅办法执行。",
+    "exceptions": [],
+    "sources": ["虚构图书馆借阅办法"],
+    "references": []
+  },
+  "inputs": {
+    "collection": {
+      "label": "馆藏",
+      "type": "enum",
+      "values": {"regular": "普通馆藏", "reference": "仅供阅览", "archive": "归档馆藏"}
+    }
+  },
+  "parameters": {
+    "allowArchive": {"label": "允许归档馆藏外借", "type": "boolean", "value": true, "source": "借阅办法"}
+  },
+  "outputs": {
+    "allowed": {"label": "外借", "type": "boolean", "labels": {"true": "允许", "false": "拒绝"}}
+  },
+  "branches": [
+    {
+      "id": "reading_only",
+      "label": "仅供阅览",
+      "when": {"input": "collection", "op": "eq", "value": "reference"},
+      "result": {"allowed": false}
+    },
+    {
+      "id": "archived",
+      "label": "归档馆藏",
+      "when": {"input": "collection", "op": "eq", "value": "archive"},
+      "result": {"allowed": {"param": "allowArchive"}}
+    }
+  ],
+  "default": {"id": "regular", "label": "普通馆藏", "result": {"allowed": true}}
+}

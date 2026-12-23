@@ -2,8 +2,9 @@
 
 import argparse
 import json
+from pathlib import Path
 
-from . import workflow
+from . import __version__, workflow
 from .compare import compare
 from .engine import evaluate
 from .gate import format_verification, verify
@@ -17,6 +18,7 @@ def _json(value):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m chartmaker", description="海图师 · 规则校验与版本比较")
+    parser.add_argument("--version", action="version", version=f"chartmaker {__version__}")
     commands = parser.add_subparsers(dest="action", required=True)
     check = commands.add_parser("check", help="校验同一快照下的规则及引用")
     check.add_argument("files", nargs="+")
@@ -31,7 +33,7 @@ def main(argv=None):
     diff.add_argument("--after-related", action="append", default=[], help="新版关联规则，可重复")
     diff.add_argument("--limit", type=int, default=256)
     diff.add_argument("--json", action="store_true", help="输出机器可读比较报告")
-    demo = commands.add_parser("demo", help="在仓库根目录运行借阅样例")
+    demo = commands.add_parser("demo", help="运行内置借阅样例")
     demo.add_argument("--limit", type=int, default=256)
     workflow.add_commands(commands)
     args = parser.parse_args(argv)
@@ -44,7 +46,8 @@ def main(argv=None):
         if getattr(args, "workflow", False):
             print(workflow.run(args), end="")
         elif args.action == "demo":
-            base, *variants = [load_rule(f"examples/library/{v}.json") for v in "ABC"]
+            demo_dir = Path(__file__).resolve().parent / "demo"
+            base, *variants = [load_rule(demo_dir / f"{v}.json") for v in "ABC"]
             parts = [describe(base)]
             for variant in variants:
                 parts.append(impact(base, variant, compare(base, variant, args.limit)))

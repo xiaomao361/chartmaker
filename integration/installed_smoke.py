@@ -1,11 +1,14 @@
 """Run with both wheels installed, from an empty directory, without a browser."""
 
+import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 import unittest
 from unittest.mock import patch
@@ -19,6 +22,18 @@ from chartmaker.timeline import compare_versions, select_pair
 from chartmaker_streamlit_host import app
 
 
+def embedded_payload(page):
+    frames = page.get("iframe")
+    if len(frames) != 1:
+        raise AssertionError("Expected exactly one embedded reader")
+    document = frames[0].proto.srcdoc
+    matches = re.findall(r'<script id="cm-payload" type="application/json">(.*?)</script>',
+                         document, flags=re.DOTALL)
+    if len(matches) != 1:
+        raise AssertionError("Expected exactly one private reader payload")
+    return json.loads(matches[0]), document
+
+
 class InstalledTests(unittest.TestCase):
     def test_offline_snapshots(self):
         self.assertFalse(Path(".git").exists())
@@ -30,36 +45,49 @@ class InstalledTests(unittest.TestCase):
             self.assertEqual(result["rules"][0]["report"]["counts"]["changed"], n)
 
     def test_script_execution_without_browser(self):
-        # Run backend scripts only. No widget interaction, live accounts or session state.
+        # Execute the actual Streamlit adapter and inspect its embedded document.
         with patch.dict(os.environ, {"CHARTMAKER_ENABLED": "0"}):
             page = AppTest.from_file(str(app.__file__)).run(timeout=30)
-            self.assertFalse(page.exception)
-            self.assertFalse(page.selectbox)
-            self.assertFalse(page.dataframe)
+            self.assertFalse(page.exception or page.error)
+            self.assertFalse(page.get("iframe") or page.checkbox)
         with patch.dict(os.environ, {"CHARTMAKER_ENABLED": "1", "CHARTMAKER_READER_SUBJECTS": ""}):
             denied = AppTest.from_file(str(app.__file__)).run(timeout=30)
-            self.assertFalse(denied.exception)
-            self.assertFalse(denied.selectbox or denied.dataframe)
+            self.assertFalse(denied.exception or denied.error)
+            self.assertFalse(denied.get("iframe") or denied.checkbox)
             page = AppTest.from_string(
                 "from chartmaker_streamlit_host.app import main\n"
                 "main(authorize=lambda _: True)"
             ).run(timeout=30)
+            self.assertFalse(page.exception or page.error)
+            payload, document = embedded_payload(page)
+            self.assertEqual(payload, {"protocol": 1, "bundle": app.load_library(), "developer": False})
+            self.assertIn("街角图书馆", payload["bundle"]["versions"][-1]["project"]["name"])
+            self.assertIn("<style", document)
+            self.assertNotRegex(document, r"<script[^>]*\ssrc=")
+            self.assertFalse(page.checkbox)
+
+    def test_embedded_project_without_sources(self):
+        # The installed reader only needs the recorded private history by default.
+        with TemporaryDirectory() as directory:
+            history = Path(directory) / ".chartmaker" / "history.json"
+            history.parent.mkdir()
+            original = json.dumps(app.load_library()).encode()
+            history.write_bytes(original)
+            source = ("from chartmaker.reader import embed_project\n"
+                      f"embed_project({directory!r}, enabled=True, developer=True)")
+            page = AppTest.from_string(source, default_timeout=30).run()
+            self.assertFalse(page.exception or page.error)
+            payload, _ = embedded_payload(page)
+            self.assertEqual(payload, {"protocol": 1, "bundle": app.load_library(), "developer": True})
+            self.assertEqual(len(page.checkbox), 1)
+            self.assertEqual(page.checkbox[0].label, "加载工作区预览")
+            self.assertFalse(page.checkbox[0].value)
+            page.checkbox[0].check().run()
             self.assertFalse(page.exception)
-            self.assertFalse(page.error)
-            self.assertTrue(page.dataframe)
-            self.assertIn("街角图书馆", [t.value for t in page.text])
-        page = AppTest.from_string(
-            "import streamlit as st\n"
-            "from chartmaker.reader import _definition, _comparison\n"
-            "from chartmaker_streamlit_host.app import load_library\n"
-            "versions = load_library()['versions']\n"
-            "rules = versions[0]['rules']\n"
-            "_definition(st, rules['library.loan.duration'], rules)\n"
-            "_comparison(st, versions, versions[-1])"
-        ).run(timeout=30)
-        self.assertFalse(page.exception)
-        self.assertGreaterEqual(len(page.dataframe), 3)
-        self.assertTrue(page.get("graphviz_chart"))
+            self.assertTrue(page.error)
+            self.assertFalse(page.get("iframe"))
+            self.assertNotIn(directory, str(page.error[0].value))
+            self.assertEqual(history.read_bytes(), original)
 
     def test_direct_resource_requests(self):
         # Loopback-only HTTP checks against the real host's default routes.
