@@ -1,6 +1,8 @@
-# @chartmaker/cli
+# @xiaomao361/chartmaker-cli
 
-Review registered JavaScript, TypeScript and Vue decisions without running host code. Install the matching core and CLI archives together in your development project with npm. The CLI uses Node 20+ and TypeScript 5.9.3. No Python runtime or service is required.
+Review registered JavaScript, TypeScript and Vue decisions without running host code. The CLI uses Node 20+ and TypeScript 5.9.3. No Python runtime or service is required.
+
+Once the preview is published, install it with `npm install -D @xiaomao361/chartmaker-cli@next`. For a stable release, omit `@next`.
 
 ```sh
 ./node_modules/.bin/cm --help
@@ -16,7 +18,13 @@ The same executable is available as `chartmaker`. Start from an explicit `.chart
 const PREMIUM_DAYS = 30;
 ```
 
-For Vue SFCs, add `@vue/compiler-sfc` 3.5.x as a development dependency. The scanner loads it only for registered `.vue` files. Link a top-level declaration in `<script setup>` or an Options API member such as `computed.canBorrow` or `methods.validateLoan`. Markers and the manifest's `external` links use the same roles as JS/TS. Template conditions such as `v-if="canBorrow"` and `:disabled="!canBorrow"` contribute to the linked declaration's fingerprint. Read `map --json`'s optional `template_gaps` and the gaps in `verify` for complex or unlinked expressions. This scanner does not compile the application, infer rule IDs, or run the component.
+For Vue SFCs, add `@vue/compiler-sfc` matching your Vue installation as a development dependency (peer range `^3.4.0`, tested with 3.4.38 and 3.5.22). The scanner loads it only for registered `.vue` files. Link a top-level declaration in `<script setup>` or an Options API member such as `computed.canBorrow` or `methods.validateLoan`. Markers and the manifest's `external` links use the same roles as JS/TS. Template conditions such as `v-if="canBorrow"` and `:disabled="!canBorrow"` contribute to the linked declaration's fingerprint. Read `map --json`'s optional `template_gaps` and the gaps in `verify` for complex or unlinked expressions. This scanner does not compile the application, infer rule IDs, or run the component.
+
+Standalone `.tsx` and Vue `<script setup lang="tsx">` use the same named associations. JSX expressions, attributes and visible text belong to their registered definition. Plain `.jsx` and external SFC scripts are unsupported.
+
+The CLI watches `v-auth` and `v-permission` by default. Add custom names with `"vue_directives": ["v-access"]` in `.chartmaker/project.json`. Register a named handler on the same element when a permission references an imported constant. For example, register `lend` for `<button v-access="Rights.LEND" @click="lend">`. Existing links with newly tracked directives may require a one-time review. Recheck the condition and action before rebinding.
+
+Check `map --json` and `review --json` for `configuration_gaps` from relative imports such as `./data`, `./config` and `../policy`. A warning identifies a possible unlinked parameter. The CLI does not follow imports. Register the relevant named export explicitly to track its edits.
 
 Use the same rule ID for explicitly linked client and server definitions, configuration and tests in one checkout. Before editing, `review` lists the selected files and the other linked locations. After editing, `verify --json` reports actual changes against a bound baseline in `rules[].changes`. The optional `review_links` lists other current links for that rule whose fingerprints did not change. Live links include definition line numbers and, where applicable, `template_conditions` with current Vue directive locations. A location is a review prompt. Run the same cases on both implementations to check their behavior. Keep these details private.
 

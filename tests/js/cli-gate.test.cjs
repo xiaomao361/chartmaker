@@ -4,8 +4,8 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {loadProject} = require("@chartmaker/cli/src/project.cjs");
-const {verify, record, loadRecords, formatVerification} = require("@chartmaker/cli/src/gate.cjs");
+const {loadProject} = require("@xiaomao361/chartmaker-cli/src/project.cjs");
+const {verify, record, loadRecords, formatVerification} = require("@xiaomao361/chartmaker-cli/src/gate.cjs");
 
 const library = path.join(process.env.CHARTMAKER_ROOT, "examples/library");
 const rule = "library.loan.duration";

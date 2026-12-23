@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {createRequire} from "node:module";
-import * as cm from "@chartmaker/core";
+import * as cm from "@xiaomao361/chartmaker-core";
 
 const require = createRequire(import.meta.url);
 const read = name => readFileSync(join(process.env.CHARTMAKER_ROOT, "examples", name), "utf8");
@@ -13,7 +13,7 @@ const loan = "library.loan.duration";
 
 test("ESM and CommonJS offer the same API without writing browser globals", () => {
   assert.equal("ChartmakerEngine" in globalThis, false);
-  const cjs = require("@chartmaker/core");
+  const cjs = require("@xiaomao361/chartmaker-core");
   assert.deepEqual(Object.keys(cjs).sort(), Object.keys(cm).sort());
   for (const [key, fn] of Object.entries(cm)) {
     assert.equal(typeof fn, "function");

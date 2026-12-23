@@ -58,10 +58,11 @@ export const ChartmakerReader = defineComponent({
         if (signal.aborted) return;
         // Development data requires a separate authorized request.
         if (payload?.protocol !== 1 || Object.hasOwn(payload, "workspace")) throw new Error("Invalid response");
-        const {mount} = await import("@chartmaker/reader");
+        const {mount} = await import("@xiaomao361/chartmaker-reader");
         if (signal.aborted) return;
         reader = mount(target.value, payload, payload.developer === true
-          ? {loadWorkspace: () => read(base, "workspace", signal)} : {});
+          ? {navigation: "top", loadWorkspace: () => read(base, "workspace", signal)}
+          : {navigation: "top"});
         state.value = "ready";
       } catch {
         if (signal.aborted) return;

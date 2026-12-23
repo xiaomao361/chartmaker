@@ -2,7 +2,7 @@
 
 const {constants, promises: fs} = require("node:fs");
 const {join} = require("node:path");
-const {parseBundle, validateSnapshot} = require("@chartmaker/core");
+const {parseBundle, validateSnapshot} = require("@xiaomao361/chartmaker-core");
 
 function check(ok) {
   if (!ok) throw new Error("Invalid Chartmaker payload");

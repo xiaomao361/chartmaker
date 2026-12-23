@@ -4,13 +4,14 @@ const {business} = require("./consent.cjs");
 const {check} = require("./files.cjs");
 const {loadProject} = require("./project.cjs");
 const {capture, reviewScope, latestReviews, loadRecords, record} = require("./records.cjs");
-const {formatLink} = require("./display.cjs");
+const {formatLink, formatConfiguration} = require("./display.cjs");
 
 const SCOPE = "只检查已登记规则与显式关联。指纹变化提示复核，不能推断业务变化或发现全部新判断。";
 const ROLES = {implementation: "实现", parameter: "参数", test: "测试"};
 
 function coverageGaps(report) {
   const gaps = [...(report.template_gaps ?? [])];
+  if (report.configuration_gaps) gaps.push(...report.configuration_gaps.map(formatConfiguration));
   for (const module of report.modules) {
     if (module.status !== "complete") {
       gaps.push(`${module.name} 已梳理 ${module.covered}/${module.total ?? "未知"}`);

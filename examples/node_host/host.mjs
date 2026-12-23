@@ -1,6 +1,6 @@
 // The host establishes request.principal from its own trusted session.
 // No request header or query parameter grants access in this example.
-import {createChartmaker, mountChartmaker} from "@chartmaker/node";
+import {createChartmaker, mountChartmaker} from "@xiaomao361/chartmaker-node";
 
 function options(root, enabled, loadWorkspace) {
   return {

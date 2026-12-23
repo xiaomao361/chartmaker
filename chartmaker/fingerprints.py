@@ -51,7 +51,7 @@ def validate_fingerprint(value):
         _text(link["symbol"], "symbol")
         symbol = link["symbol"]
         if suffix != ".py":
-            _require(suffix in {".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".vue"},
+            _require(suffix in {".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".tsx", ".vue"},
                      "指纹关联文件类型无效")
             symbol = symbol.replace("$", "_")
             symbol = re.sub(r"(?<=[^.])[\u200c\u200d]", "_", symbol)

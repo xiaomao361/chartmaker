@@ -1,8 +1,14 @@
 {
-  "name": "@chartmaker/core",
-  "version": "0.6.0-dev.1",
+  "name": "@xiaomao361/chartmaker-core",
+  "version": "0.11.0-rc.0",
   "description": "Evaluate and compare Chartmaker rules and read project snapshots",
   "license": "CC0-1.0",
+  "homepage": "https://github.com/xiaomao361/chartmaker#readme",
+  "bugs": "https://github.com/xiaomao361/chartmaker/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xiaomao361/chartmaker.git",

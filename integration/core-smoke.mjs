@@ -19,7 +19,7 @@ try {
   assert.deepEqual(pack.files.map(file => file.path).sort(), expected.sort());
   writeFileSync(join(cwd, "package.json"), '{"private":true}');
   run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "./" + pack.filename], {env});
-  const pkg = join(cwd, "node_modules/@chartmaker/core");
+  const pkg = join(cwd, "node_modules/@xiaomao361/chartmaker-core");
   const manifest = JSON.parse(readFileSync(join(pkg, "package.json")));
   assert.deepEqual(manifest.dependencies ?? {}, {});
   assert.deepEqual(readFileSync(join(pkg, "engine.js")), readFileSync(join(root, "chartmaker/web/engine.js")));

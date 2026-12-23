@@ -24,7 +24,7 @@ const originalReaderGlobals = [globalThis, window].map(object =>
   ["Chartmaker", "ChartmakerEngine"].map(name => Object.getOwnPropertyDescriptor(object, name)));
 // Vue's runtime-dom captures document when first imported.
 const {createApp, h, KeepAlive, reactive, nextTick} = await import("vue");
-const {ChartmakerReader} = await import("@chartmaker/vue");
+const {ChartmakerReader} = await import("@xiaomao361/chartmaker-vue");
 
 const library = JSON.parse(readFileSync(join(process.env.CHARTMAKER_ROOT,
   "examples/streamlit_host/library.json"), "utf8"));
@@ -150,10 +150,35 @@ test("disabled by default; only a valid identity and enabled flag load data", as
   await settle();
   fetch.request("/rules/data").respond(payload());
   await waitForTitle(view, present);
+  const nav = () => view.root.querySelector(".cm-reader.cm-embedded .cm-header .cm-top-nav");
+  assert.ok(nav());
+  assert.equal(view.root.querySelector(".cm-layout .cm-nav"), null);
+  assert.deepEqual([...nav().querySelectorAll("button")].map(node => node.textContent),
+    ["项目总览", "全部规则", "条件试算", "版本比较"]);
+  assert.equal(nav().querySelector("[aria-current]").textContent, "项目总览");
   assert.ok(view.button("项目总览"));
   assert.ok(view.button("条件试算"));
   assert.ok(view.button("版本比较"));
   assert.equal(view.button("加载工作区预览"), undefined);
+  assert.equal(view.root.querySelector(".cm-dev-nav"), null);
+
+  view.click("全部规则");
+  const moduleFilter = () => view.root.querySelector('select[aria-label="业务模块"]');
+  const mainTitle = () => view.root.querySelector(".cm-main h2")?.textContent;
+  assert.equal(mainTitle(), "全部规则");
+  assert.equal(moduleFilter().selectedIndex, 0);
+  moduleFilter().selectedIndex = 2;
+  moduleFilter().dispatchEvent(new window.Event("change"));
+  assert.equal(mainTitle(), "借阅");
+  assert.equal(nav().querySelector("[aria-current]").textContent, "全部规则");
+  view.root.querySelector(".cm-main button.cm-row").click();
+  assert.equal(nav().querySelector("[aria-current]").textContent, "全部规则");
+  view.click("← 返回规则目录");
+  assert.equal(mainTitle(), "借阅");
+  assert.equal(moduleFilter().selectedIndex, 2);
+  view.click("全部规则");
+  assert.equal(moduleFilter().selectedIndex, 0);
+
   view.state.enabled = false;
   await nextTick();
   assert.equal(view.title(), undefined);
@@ -273,6 +298,10 @@ test("workspace needs a fresh authorized request, can retry and cannot cross a s
   fetch.request("/rules/data").respond(payload(present, true));
   await settle();
   assert.equal(view.title(), present);
+  assert.ok(view.root.querySelector(".cm-dev-nav"));
+  view.click("模拟改动");
+  assert.equal(view.root.querySelector(".cm-main h2")?.textContent, "模拟改动");
+  assert.equal(view.root.querySelector(".cm-dev-nav [aria-current]")?.textContent, "模拟改动");
   assert.equal(fetch.requests.length, 0);
   view.click("加载工作区预览");
   await settle();

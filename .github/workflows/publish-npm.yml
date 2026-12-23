@@ -1,0 +1,133 @@
+name: Check or publish the npm packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Check only, preview (next), or stable (latest)
+        required: true
+        type: choice
+        default: check
+        options: [check, next, latest]
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check interoperability and the embedded reader
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:interop
+          npm run test:reader
+          npm run demo:joint
+      - name: Check release tag, contents, dry run and independent consumers
+        id: release
+        env:
+          CHANNEL: ${{ inputs.channel }}
+        run: npm run release:check -- --channel "$CHANNEL" --ref "$GITHUB_REF"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.node == 22
+        with:
+          name: npm-dist
+          path: ${{ steps.release.outputs.directory }}/
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: inputs.channel != 'check' && github.repository == 'xiaomao361/chartmaker' && startsWith(github.ref, 'refs/tags/npm-v')
+    runs-on: ubuntu-latest
+    environment: npm
+    concurrency:
+      group: npm-publication
+      cancel-in-progress: false
+    permissions:
+      id-token: write
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-dist
+          path: dist/
+      # No checkout, dependencies, package scripts or long-lived npm credentials in this job.
+      - name: Publish checked tarballs in dependency order using trusted publishing
+        working-directory: dist
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF#refs/tags/npm-v}"
+          case "$CHANNEL" in
+            next) [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || exit 1 ;;
+            latest) [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1 ;;
+            *) exit 1 ;;
+          esac
+          node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            if (!(major > 11 || major === 11 && (minor > 5 || minor === 5 && patch >= 1))) process.exit(1)' "$(npm -v)"
+          sha256sum --check --strict SHA256SUMS
+          # A preview-only package may have no latest tag. Read its full public
+          # metadata, and fail before any upload if bootstrap is incomplete.
+          metadata() {
+            curl -fsS --retry 2 --max-time 20 -H 'Cache-Control: no-cache' \
+              "https://registry.npmjs.org/@xiaomao361%2fchartmaker-$1" -o "$1.json" || return 1
+            jq -e --arg id "@xiaomao361/chartmaker-$1" '.name == $id and
+              (.versions | type == "object") and (."dist-tags" | type == "object")' "$1.json" >/dev/null
+          }
+          matches() {
+            jq -e --arg v "$version" --arg tag "$CHANNEL" --arg hash "$2" \
+              '.versions[$v].dist.integrity == $hash and ."dist-tags"[$tag] == $v' "$1.json" >/dev/null
+          }
+          digest() {
+            printf 'sha512-'
+            openssl dgst -sha512 -binary "$1" | openssl base64 -A
+          }
+          pending=()
+          for name in core reader cli node vue; do
+            file="xiaomao361-chartmaker-$name-$version.tgz"
+            grep -Fxq "$(sha256sum "$file")" SHA256SUMS
+            metadata "$name"
+            if jq -e --arg v "$version" '.versions | has($v)' "$name.json" >/dev/null; then
+              matches "$name" "$(digest "$file")" || { echo "Integrity or tag mismatch for $file"; exit 1; }
+              echo "$file already verified"
+            else
+              pending+=("$name")
+            fi
+          done
+          if (( ${#pending[@]} == 0 )); then exit 0; fi
+          for name in "${pending[@]}"; do
+            file="xiaomao361-chartmaker-$name-$version.tgz"
+            hash=$(digest "$file")
+            npm publish "./$file" --ignore-scripts --access public --tag "$CHANNEL" --provenance
+            for delay in 2 4 8 16 32; do
+              sleep "$delay"
+              if metadata "$name" && matches "$name" "$hash"; then
+                echo "$file verified on npm"
+                continue 2
+              fi
+            done
+            echo "Could not verify $file on npm"
+            exit 1
+          done

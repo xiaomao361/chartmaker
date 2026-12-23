@@ -1,6 +1,6 @@
 import {h} from "vue";
-import {ChartmakerReader, type ChartmakerReaderProps} from "@chartmaker/vue";
-import {mount, type ReaderHandle} from "@chartmaker/reader";
+import {ChartmakerReader, type ChartmakerReaderProps} from "@xiaomao361/chartmaker-vue";
+import {mount, type ReaderHandle} from "@xiaomao361/chartmaker-reader";
 
 const options: ChartmakerReaderProps = {enabled: true, endpoint: "/rules/", identityKey: 0};
 h(ChartmakerReader, options);

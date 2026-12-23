@@ -2,13 +2,14 @@
 
 const ts = require("typescript");
 const {check, compareText, digest} = require("./files.cjs");
+const {trackDirective} = require("./directives.cjs");
 
 function parseComponent(path, source) {
   let compiler;
   try { compiler = require("@vue/compiler-sfc"); }
   catch (error) {
     if (error.code !== "MODULE_NOT_FOUND") throw error;
-    throw new Error(path + " 需要 Vue 解析器，请运行 npm install -D @vue/compiler-sfc@^3.5.0", {cause: error});
+    throw new Error(path + " 需要 Vue 解析器，请安装与项目 Vue 版本匹配的 @vue/compiler-sfc@^3.4.0", {cause: error});
   }
   // Parse only. Never resolve imports, preprocessors, src blocks or host config.
   const {descriptor, errors} = compiler.parse(source, {filename: path, sourceMap: false, ignoreEmpty: false});
@@ -20,7 +21,7 @@ function parseComponent(path, source) {
   }
   for (const block of [descriptor.script, descriptor.scriptSetup, descriptor.template].filter(Boolean)) {
     const at = path + ":" + block.loc.start.line;
-    const languages = block.type === "template" ? ["html"] : ["js", "ts"];
+    const languages = block.type === "template" ? ["html"] : ["js", "ts", "tsx"];
     check(!Object.hasOwn(block.attrs, "src"), at + " 不支持 Vue 外部 src");
     check(!Object.hasOwn(block.attrs, "lang") || languages.includes(block.lang),
       at + " 不支持 Vue " + block.type + " lang=" + block.lang);
@@ -118,7 +119,7 @@ function simpleName(node) {
   return ts.isIdentifier(node) ? node.text : null;
 }
 
-function conditions(path, template, exposed, usage, gaps, syntax) {
+function conditions(path, template, exposed, usage, gaps, syntax, watched) {
   if (!template) return;
   check(template.ast, path + " 无法解析 Vue 模板");
   function visit(parent, route, scoped) {
@@ -135,6 +136,11 @@ function conditions(path, template, exposed, usage, gaps, syntax) {
       check(branches.length <= 1 && (!branches.length || branches[0].name === "if" || branch),
         path + ":" + child.loc.start.line + " 无法解析 Vue 模板条件分支");
       branch = branches.length > 0 && branches[0].name !== "else";
+      for (const prop of child.props) {
+        if (prop.rawName && watched.has(prop.name)) {
+          trackDirective(prop, child, {path, location, local, exposed, usage, gaps, syntax});
+        }
+      }
       const props = child.props.filter(directive).sort((a, b) => compareText(directive(a), directive(b)));
       const seen = new Set();
       for (const prop of props) {
@@ -169,7 +175,7 @@ function conditions(path, template, exposed, usage, gaps, syntax) {
         }
         collect(value);
         const dynamicArg = kind === "v-bind" ? prop.arg?.content : null;
-        const evidence = [location, local, kind, dynamicArg, prop.modifiers.map(m => m.content), syntax(value, file, true)];
+        const evidence = [location, local, kind, dynamicArg, prop.modifiers.map(m => m.content ?? m), syntax(value, file, true)];
         for (const symbol of symbols) {
           usage.get(symbol).push({evidence, directive: kind, line: prop.loc.start.line});
         }
@@ -203,9 +209,9 @@ function scanVue(path, source, {Index, parseSource, syntax}) {
     else options(index, path, expose);
   }
 
-  function applyTemplate(links, gaps) {
+  function applyTemplate(links, gaps, watched) {
     const usage = new Map(links.map(link => [link.symbol, []]));
-    conditions(path, template, exposed, usage, gaps, syntax);
+    conditions(path, template, exposed, usage, gaps, syntax, watched);
     for (const link of links) {
       const part = parts.find(index => index.bySymbol.has(link.symbol));
       const uses = usage.get(link.symbol);

@@ -11,7 +11,7 @@ const {JSDOM} = require("jsdom");
 const repo = process.env.CHARTMAKER_ROOT;
 const preview = process.env.PREVIEW === "1";
 const root = process.env.TEST_LIBRARY;
-assert.ok(root && root.startsWith(join(__dirname, "library-")), "Run via npm test -w @chartmaker/node");
+assert.ok(root && root.startsWith(join(__dirname, "library-")), "Run via npm test -w @xiaomao361/chartmaker-node");
 const directory = join(root, ".chartmaker");
 const history = join(directory, "history.json");
 const library = fs.readFileSync(join(repo, "examples/streamlit_host/library.json"));
@@ -80,13 +80,13 @@ if (!preview) test("installed production reader boots from history alone and eva
   assert.equal((await get("workspace")).status, 404);
   assert.deepEqual(fs.readdirSync(directory), ["history.json"]);
   assert.deepEqual(fs.readFileSync(history), library);
-  assert.ok(!Object.keys(require.cache).some(name => /node_modules\/(@chartmaker\/cli|typescript)\//.test(name)));
+  assert.ok(!Object.keys(require.cache).some(name => /node_modules\/(@xiaomao361\/chartmaker-cli|typescript)\//.test(name)));
 });
 
 if (preview) test("optional CLI worker is lazy, read-only, separately authorized and retryable", async t => {
   fs.cpSync(join(repo, "examples/node_library"), root, {recursive: true});
   fs.writeFileSync(history, library);
-  const {loadWorkspace} = require("@chartmaker/cli/workspace.cjs");
+  const {loadWorkspace} = require("@xiaomao361/chartmaker-cli/workspace.cjs");
   let loads = 0;
   const {get, principal} = await start(t, async dir => {
     loads++;

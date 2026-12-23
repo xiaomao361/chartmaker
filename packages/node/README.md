@@ -1,11 +1,13 @@
-# @chartmaker/node
+# @xiaomao361/chartmaker-node
 
-Serve the Chartmaker reader on an existing Node.js 20+ HTTP server or Express app. This development package requires the matching `@chartmaker/core` archive. Both packages are available from a local checkout. The runtime needs no Python, Git, Express installation for native HTTP, or separate listener.
+Serve the Chartmaker reader on an existing Node.js 20+ HTTP server or Express app. The runtime needs no Python, Git, Express installation for native HTTP, or separate listener.
+
+Once the preview is published, install it with `npm install @xiaomao361/chartmaker-node@next`. For a stable release, omit `@next`.
 
 Place the reviewed bundle in `<root>/.chartmaker/history.json` with at least one recorded version. Use a fixed, trusted directory outside public static roots. Only the host should be able to replace its contents. Keep the root, metadata directory and history file free of symlinks. Every authorized reader can inspect the entire bundle, including free text and previous versions.
 
 ```js
-import {createChartmaker, mountChartmaker} from "@chartmaker/node";
+import {createChartmaker, mountChartmaker} from "@xiaomao361/chartmaker-node";
 
 const options = {
   enabled: config.showRules === true,
@@ -25,7 +27,7 @@ async function onAuthenticatedRequest(req, res) {
 }
 ```
 
-Choose one integration. CommonJS supports the same exports via `require("@chartmaker/node")`. With Express, pass the prefix as `path` and mount once on the application. A disabled mount returns false. A native handler returns false for unrelated or disabled requests and calls an optional `next` once.
+Choose one integration. CommonJS supports the same exports via `require("@xiaomao361/chartmaker-node")`. With Express, pass the prefix as `path` and mount once on the application. A disabled mount returns false. A native handler returns false for unrelated or disabled requests and calls an optional `next` once.
 
 Only `enabled: true` activates the handler. Reserve the prefix for this reader. Keep the host's same-origin access policy and disable shared caching. Each GET or HEAD requires a literal true from the sync or async authorization callback, including redirects and assets. Denials return 404. Invalid data returns a generic 503. The reader fetches `./data` on page load. Version changes, trials and comparisons run locally.
 
@@ -34,7 +36,7 @@ Only `enabled: true` activates the handler. Reserve the prefix for this reader. 
 Only in a trusted development host with the matching CLI installed, extend the options before mounting.
 
 ```js
-import {loadWorkspace} from "@chartmaker/cli/workspace.cjs";
+import {loadWorkspace} from "@xiaomao361/chartmaker-cli/workspace.cjs";
 
 const developmentOptions = {
   ...options,

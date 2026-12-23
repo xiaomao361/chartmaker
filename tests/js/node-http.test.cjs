@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const frameworks = {express: require("express"), express4: require("express4")};
-const {createChartmaker, mountChartmaker} = require("@chartmaker/node");
+const {createChartmaker, mountChartmaker} = require("@xiaomao361/chartmaker-node");
 
 const repo = process.env.CHARTMAKER_ROOT;
 const library = fs.readFileSync(path.join(repo, "examples/streamlit_host/library.json"));

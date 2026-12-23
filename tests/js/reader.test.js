@@ -324,6 +324,80 @@ test("recorded maps are the landing view, restore node, scroll and nested rule c
   assert.equal(JSON.stringify(data), saved);
 });
 
+test("embedded flow separates the shortcut and shared exit, preserving selection on resize", () => {
+  const {window,root,query} = host(null);
+  const data = withSupplement(), project = data.bundle.working.project;
+  project.workflows = [{
+    id:"review", title:"借阅申请", module:project.modules[0].id, start:"start",
+    nodes:[
+      {id:"start", kind:"start", label:"申请借阅"},
+      {id:"route", kind:"decision", label:"资料完整？"},
+      {id:"desk", kind:"decision", label:"柜台复核"},
+      {id:"loan", kind:"decision", label:"借阅资格", rules:[loan]},
+      {id:"deny", kind:"end", label:"退回"},
+      {id:"success", kind:"end", label:"借出"}
+    ],
+    edges:[
+      {from:"start",to:"route"},
+      {from:"route",to:"desk",label:"需复核"}, {from:"route",to:"loan",label:"直接办理"},
+      {from:"desk",to:"loan",label:"通过"}, {from:"desk",to:"deny",label:"不通过"},
+      {from:"loan",to:"deny",label:"不可借"}, {from:"loan",to:"success",label:"可借"}
+    ]
+  }];
+  let resize, width = 1180, disconnected = false;
+  window.ResizeObserver = class {
+    constructor(callback) { resize = callback; }
+    observe(node) { Object.defineProperty(node, "clientWidth", {get:() => width}); }
+    disconnect() { disconnected = true; }
+  };
+  const handle = window.Chartmaker.mount(root, data, {navigation:"top"});
+  const edges = () => [...root.querySelectorAll(".cm-connector")];
+  const current = () => query(".cm-node[aria-pressed]").dataset.node;
+  const coords = id => query('[data-node="' + id + '"]').getAttribute("transform").match(/[0-9.]+/g).map(Number);
+  assert.equal(query(".cm-workflow-tabs"), null);
+  assert.equal(query(".cm-top-nav").children.length, 4);
+  assert.equal(query(".cm-drawing").dataset.orientation, "horizontal");
+  assert.equal(edges().length, 7);
+  assert.equal(coords("route")[1], coords("success")[1]);
+  assert.ok(coords("deny")[1] > coords("desk")[1]);
+  assert.notEqual(edges()[4].querySelector("polygon").getAttribute("transform"),
+    edges()[5].querySelector("polygon").getAttribute("transform"));
+  query('[data-node="route"]').dispatchEvent(new window.MouseEvent("click"));
+  assert.equal(root.querySelectorAll(".cm-connector.is-related").length, 3);
+  query(".cm-branch").click();
+  assert.equal(current(), "desk");
+  query(".cm-fit-button").click();
+  width = 375;
+  resize();
+  assert.equal(query(".cm-drawing").dataset.orientation, "vertical");
+  assert.equal(coords("route")[0], coords("success")[0]);
+  assert.equal(edges().length, 7);
+  assert.equal(current(), "desk");
+  assert.equal(query(".cm-fit"), null);
+  query(".cm-branch").click();
+  assert.equal(current(), "loan");
+  query(".cm-rule-link").click();
+  assert.ok(query(".cm-rule-chart"));
+  width = 1180;
+  resize();
+  query(".cm-return").click();
+  assert.equal(query(".cm-drawing").dataset.orientation, "horizontal");
+  assert.equal(current(), "loan");
+  query(".cm-node[aria-pressed]").dispatchEvent(new window.KeyboardEvent("keydown", {key:"Escape"}));
+  assert.equal(query(".cm-connector.is-related"), null);
+  assert.equal(query(".cm-node-detail").textContent, "");
+  handle.destroy();
+  assert.ok(disconnected);
+});
+
+test("embedded maps retain general routing and workflow navigation for cycles", () => {
+  const {root, query} = host(documentedProcess(), {navigation:"top"});
+  query('.cm-workflow-tab[data-workflow="return"]').click();
+  assert.equal(root.querySelectorAll(".cm-connector.cm-back").length, 2);
+  assert.equal(query(".cm-drawing").dataset.orientation, undefined);
+  assert.equal(query(".cm-layout .cm-nav"), null);
+});
+
 test("multiway split, shared exit, two outside return lanes and labels clear of unrelated stems", () => {
   const data = documentedProcess();
   const {root, query} = host(data);

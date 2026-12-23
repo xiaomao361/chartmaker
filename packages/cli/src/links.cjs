@@ -7,6 +7,7 @@ const ts = require("typescript");
 const extensions = new Map([
   [".js", ts.ScriptKind.JS], [".mjs", ts.ScriptKind.JS], [".cjs", ts.ScriptKind.JS],
   [".ts", ts.ScriptKind.TS], [".mts", ts.ScriptKind.TS], [".cts", ts.ScriptKind.TS],
+  [".tsx", ts.ScriptKind.TSX],
 ]);
 const roles = new Set(["implementation", "parameter", "test"]);
 const identifier = /^[$_\p{ID_Start}][$\u200c\u200d_\p{ID_Continue}]*$/u;
@@ -21,6 +22,23 @@ function isSource(path) {
 function validateSymbol(symbol) {
   check(typeof symbol === "string" && symbol.split(".").every(part => identifier.test(part)),
     "无效的具名 JS/TS 关联目标");
+}
+
+function jsxText(node, file) {
+  // getStart() would skip significant spaces in the text between JSX tags.
+  const text = file.text.slice(node.pos, node.end);
+  // Keep uncommon whitespace and entity spellings conservatively: JSX
+  // compilers can differ in which whitespace they trim and when they decode
+  // entities. Normalize only ordinary source line wrapping and indentation.
+  if (/[\v\f\u0085\u00a0\u1680\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]|&#(?:\d+|x[\da-fA-F]+);/.test(text)) {
+    return text;
+  }
+  const lines = text.split(/\r\n|\r|\n/);
+  return lines.map((line, i) => {
+    if (i > 0) line = line.replace(/^[ \t]+/, "");
+    if (i < lines.length - 1) line = line.replace(/[ \t]+$/, "");
+    return line;
+  }).filter(Boolean).join(" ");
 }
 
 // getChildren retains tokens that forEachChild does not visit (for example,
@@ -45,6 +63,12 @@ function syntax(node, file, stripParens = false) {
       children = children.filter(child => child.kind !== ts.SyntaxKind.OpenParenToken
         && child.kind !== ts.SyntaxKind.CloseParenToken);
     }
+    if (node.kind === ts.SyntaxKind.SyntaxList && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) {
+      // Indentation-only lines and JSX comment containers do not contribute
+      // children. Whitespace on a single line and explicit {" "} do.
+      children = children.filter(child => !(ts.isJsxText(child) && jsxText(child, file) === "")
+        && !(ts.isJsxExpression(child) && !child.expression && !child.dotDotDotToken));
+    }
     return [node.kind, children.map(child => syntax(child, file, stripParens))];
   }
   if (node.kind === ts.SyntaxKind.SyntaxList || node.kind === ts.SyntaxKind.OmittedExpression) {
@@ -56,8 +80,7 @@ function syntax(node, file, stripParens = false) {
   if (ts.isStringLiteral(node)) {
     value = ts.isExpressionStatement(node.parent) ? value.slice(1, -1) : node.text;
   } else if (ts.isJsxText(node)) {
-    // JSX text includes whitespace that getStart would skip.
-    value = file.text.slice(node.pos, node.end);
+    value = jsxText(node, file);
   } else if (ts.isIdentifier(node) || ts.isNumericLiteral(node)) {
     value = node.text;
   }
@@ -332,8 +355,9 @@ function parseSource(path, source, filename = path) {
   return file;
 }
 
-function scanLinks(sources, external, catalog, readSource, gaps = []) {
+function scanLinks(sources, external, catalog, readSource, gaps = [], {directives, configuration} = {}) {
   check(Array.isArray(sources) && Array.isArray(external), "sources 和 external 需要数组");
+  const watched = require("./directives.cjs").directiveNames(directives);
   const indexes = new Map();
   const seen = new Set();
   const links = [];
@@ -383,8 +407,9 @@ function scanLinks(sources, external, catalog, readSource, gaps = []) {
   // Only after processing both origins do we know which template conditions
   // have an explicit source link. No template creates a link on its own.
   for (const [path, index] of indexes) {
-    if (index.applyTemplate) index.applyTemplate(links.filter(link => link.path === path), gaps);
+    if (index.applyTemplate) index.applyTemplate(links.filter(link => link.path === path), gaps, watched);
   }
+  if (configuration) configuration.push(...require("./config.cjs").configurationGaps(indexes, links));
   return links.sort((a, b) => compareText(a.path, b.path) || a.line - b.line
     || compareText(a.rule, b.rule) || compareText(a.role, b.role));
 }

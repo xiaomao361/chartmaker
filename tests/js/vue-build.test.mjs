@@ -11,7 +11,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import {JSDOM} from "jsdom";
 import {build} from "vite";
 import vue from "@vitejs/plugin-vue";
-import {createChartmaker} from "@chartmaker/node";
+import {createChartmaker} from "@xiaomao361/chartmaker-node";
 
 const title = "PRIVATE_LIBRARY_P9_3f06de";
 const secret = "PRIVATE_BRANCH_P9_a18329";

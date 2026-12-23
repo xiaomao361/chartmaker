@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const {scanLinks, validateSymbol, isSource} = require("./node_modules/@chartmaker/cli/src/links.cjs");
+const {scanLinks, validateSymbol, isSource} = require("./node_modules/@xiaomao361/chartmaker-cli/src/links.cjs");
 
 const rule = "library.loan.duration";
 const other = "library.loan.eligibility";
@@ -26,8 +26,8 @@ function sourceDigest(source, path = "src/loan.js", symbol = "choose") {
   return link.digest;
 }
 
-test("six supported extensions parse without executing project code", () => {
-  for (const suffix of ["js", "mjs", "cjs", "ts", "mts", "cts"]) {
+test("seven supported extensions parse without executing project code", () => {
+  for (const suffix of ["js", "mjs", "cjs", "ts", "mts", "cts", "tsx"]) {
     const path = "src/loan." + suffix;
     const source = [
       'throw new Error("this file must never be executed");',
@@ -46,7 +46,7 @@ test("six supported extensions parse without executing project code", () => {
     assert.ok(links.every(link => /^[0-9a-f]{64}$/.test(link.digest)));
   }
   assert.throws(() => scan({"bad.js": marker() + "\nconst typed: number = 1;"}), /无法解析/);
-  for (const path of ["x.py", "x.jsx", "x.tsx", "x.JS", "x"]) {
+  for (const path of ["x.py", "x.jsx", "x.JS", "x"]) {
     assert.equal(isSource(path), false);
     assert.throws(() => scan({[path]: ""}), /仅支持/);
   }

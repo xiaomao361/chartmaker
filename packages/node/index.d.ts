@@ -1,5 +1,5 @@
 import type {IncomingMessage, ServerResponse} from "node:http";
-import type {Snapshot} from "@chartmaker/core";
+import type {Snapshot} from "@xiaomao361/chartmaker-core";
 
 export interface WorkspacePayload {
   snapshot: Snapshot;

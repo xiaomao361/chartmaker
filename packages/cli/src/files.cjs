@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {createHash, randomUUID} = require("node:crypto");
-const {parseDocument} = require("@chartmaker/core");
+const {parseDocument} = require("@xiaomao361/chartmaker-core");
 
 function check(condition, message) {
   if (!condition) throw new Error(message);

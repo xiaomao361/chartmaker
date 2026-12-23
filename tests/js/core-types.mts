@@ -2,12 +2,12 @@ import {
   compare, compareVersions, decisionTable, evaluate, intervals, mermaid,
   evaluateJson, parseDocument, validateProject, parseBundle, parseNumber, parseRule, sameBehavior, simulate, stringifyBundle,
   traceCondition, validateBundle, validateRule, validateSnapshot,
-} from "@chartmaker/core";
+} from "@xiaomao361/chartmaker-core";
 import type {
   Bundle, ComparisonKind, ComparisonReport, Condition, ConditionTrace,
   Evaluation, IntervalAxis, Parameter, Project, Rule, Snapshot, Value,
   VersionComparisonReport, WorkflowEdge,
-} from "@chartmaker/core";
+} from "@xiaomao361/chartmaker-core";
 
 const rule: Rule = {
   schema: 1,

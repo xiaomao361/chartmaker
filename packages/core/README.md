@@ -1,12 +1,14 @@
-# @chartmaker/core
+# @xiaomao361/chartmaker-core
 
-Evaluate ordered JSON rules, trace decisions, render a Markdown decision table or Mermaid flowchart, and compare two versions. This local development package supports Node.js 20+, CommonJS, ESM and TypeScript. It has no runtime dependencies. No Python installation or service is needed.
+Evaluate ordered JSON rules, trace decisions, render a Markdown decision table or Mermaid flowchart, and compare two versions. This package supports Node.js 20+, CommonJS, ESM and TypeScript. It has no runtime dependencies. No Python installation or service is needed.
 
-After installing the tarball, run this example from the repository root with Node in module mode.
+Once the preview is published, install it with `npm install @xiaomao361/chartmaker-core@next`. For a stable release, omit `@next`.
+
+After installation, run this example from the repository root with Node in module mode.
 
 ```js
 import {readFileSync} from "node:fs";
-import {parseRule, evaluate, compare, decisionTable, mermaid} from "@chartmaker/core";
+import {parseRule, evaluate, compare, decisionTable, mermaid} from "@xiaomao361/chartmaker-core";
 
 const read = id => parseRule(readFileSync("examples/library/" + id + ".json", "utf8"));
 const a = read("A");
@@ -16,7 +18,7 @@ console.log(report.coverage, report.counts.changed); // complete 1
 console.log(decisionTable(a), mermaid(a));
 ```
 
-CommonJS users can use `const {parseRule, evaluate} = require("@chartmaker/core")`.
+CommonJS users can use `const {parseRule, evaluate} = require("@xiaomao361/chartmaker-core")`.
 
 ## Data boundaries
 

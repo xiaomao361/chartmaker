@@ -18,7 +18,7 @@ try {
   const assets = ["index.html", "engine.js", "reader.js", "reader.css", "boot.js"];
   for (const pkg of archives.slice(0, 2)) {
     const expected = ["LICENSE", "README.md", "package.json", "index.mjs", "index.d.ts"];
-    if (pkg.name === "@chartmaker/reader") expected.push(...assets.map(file => "web/" + file));
+    if (pkg.name === "@xiaomao361/chartmaker-reader") expected.push(...assets.map(file => "web/" + file));
     assert.deepEqual(pkg.files.map(f => f.path).sort(), expected.sort());
   }
   writeFileSync(join(cwd, "package.json"), '{"private":true,"type":"module"}');
@@ -30,7 +30,7 @@ try {
     assert.equal(JSON.parse(readFileSync(join(dir, "package.json"))).version, pkg.version);
   }
   for (const file of assets) {
-    assert.deepEqual(readFileSync(join(cwd, "node_modules/@chartmaker/reader/web", file)),
+    assert.deepEqual(readFileSync(join(cwd, "node_modules/@xiaomao361/chartmaker-reader/web", file)),
       readFileSync(join(root, "chartmaker/web", file)));
   }
   for (const file of ["vue-types.mts", "vue-lifecycle.test.mjs", "vue-build.test.mjs"]) {

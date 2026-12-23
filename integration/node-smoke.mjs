@@ -36,8 +36,8 @@ try {
   writeFileSync(join(cwd, "package.json"), '{"private":true}');
   install(core, host);
   const modules = join(cwd, "node_modules");
-  assert.deepEqual(readdirSync(modules).filter(name => !name.startsWith(".")), ["@chartmaker"]);
-  assert.deepEqual(readdirSync(join(modules, "@chartmaker")).sort(), ["core", "node"]);
+  assert.deepEqual(readdirSync(modules).filter(name => !name.startsWith(".")), ["@xiaomao361"]);
+  assert.deepEqual(readdirSync(join(modules, "@xiaomao361")).sort(), ["chartmaker-core", "chartmaker-node"]);
   for (const file of ["node-http.test.cjs", "node-reader.test.cjs", "node-types.mts"]) {
     copyFileSync(join(root, "tests/js", file), join(cwd, file));
   }

@@ -1,8 +1,9 @@
 "use strict";
 
 const path = require("node:path");
-const {parseDocument, validateProject, validateRule} = require("@chartmaker/core");
+const {parseDocument, validateProject, validateRule} = require("@xiaomao361/chartmaker-core");
 const {check, text, shape, id, rootPath, relativePath, readJson, readSource, readFile, createJson} = require("./files.cjs");
+const {matchesConfiguration} = require("./config.cjs");
 
 const MANIFEST = ".chartmaker/project.json";
 const SCOPE = "仅核对已声明文件和关联。未登记的新判断、调用方和已移除标记仍需人工复查。";
@@ -66,16 +67,18 @@ function inventory(manifest, catalog) {
 
 function index(root, manifest) {
   shape(manifest, "project", ["schema", "name", "overview", "flow", "modules", "rules", "sources", "external"],
-    ["concepts", "structure", "relationships", "workflows"]);
+    ["concepts", "structure", "relationships", "workflows", "vue_directives"]);
   check(manifest.schema === 1, "project 仅支持 schema 1");
   for (const field of ["rules", "sources"]) uniqueTexts(manifest[field], field);
   check(Array.isArray(manifest.external), "external 需要数组");
   const catalog = loadCatalog(manifest.rules, file => readJson(root, file));
   const report = inventory(manifest, catalog);
   const {scanLinks} = require("./links.cjs");
-  const gaps = [];
-  const links = scanLinks(manifest.sources, manifest.external, catalog, file => readSource(root, file), gaps);
+  const gaps = [], configuration = [];
+  const links = scanLinks(manifest.sources, manifest.external, catalog, file => readSource(root, file),
+    gaps, {directives: manifest.vue_directives, configuration});
   if (gaps.length) report.template_gaps = gaps;
+  if (configuration.length) report.configuration_gaps = configuration;
   report.links = links.map(({digest, ...link}) => link);
   const linked = new Set(links.map(link => link.rule));
   report.unlinked = Object.keys(catalog).filter(key => !linked.has(key)).sort();
@@ -111,8 +114,10 @@ function review({report, catalog}, paths) {
   for (const key of included) for (const caller of parents.get(key) || []) included.add(caller);
   const keys = [...included].sort();
   const select = fn => Object.fromEntries(keys.map(k => [k, fn(k)]));
+  const configuration = report.configuration_gaps?.filter(gap => paths.some(file => matchesConfiguration(gap, file)));
   return {
     scope: SCOPE, files, unmatched: Object.keys(files).filter(file => !files[file].length),
+    ...(configuration?.length ? {configuration_gaps: configuration} : {}),
     callers: keys.filter(key => !direct.has(key)), rules: select(key => catalog[key]),
     paths: select(key => report.rules[key].path), questions: select(key => report.references[key]),
     links: report.links.filter(link => included.has(link.rule)),

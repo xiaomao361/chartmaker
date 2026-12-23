@@ -6,15 +6,15 @@ import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} fro
 import {join} from "node:path";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
-import {evaluate, parseRule, validateBundle} from "@chartmaker/core";
-import {loadWorkspace} from "@chartmaker/cli/workspace.cjs";
+import {evaluate, parseRule, validateBundle} from "@xiaomao361/chartmaker-core";
+import {loadWorkspace} from "@xiaomao361/chartmaker-cli/workspace.cjs";
 
 const base = fileURLToPath(new URL("../", import.meta.url));
 const source = join(base, "examples/joint_library");
 const ruleId = "library.loan.eligibility";
 const button = "frontend/BorrowButton.vue";
 const policy = "shared/policy.mjs";
-const cli = join(base, "node_modules/@chartmaker/cli/src/cli.cjs");
+const cli = join(base, "node_modules/@xiaomao361/chartmaker-cli/src/cli.cjs");
 const privateNote = "PRIVATE_SYNTHETIC_P10_CHECK";
 const {NODE_TEST_CONTEXT, ...env} = process.env;
 

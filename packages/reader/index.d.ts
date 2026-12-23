@@ -3,6 +3,8 @@ export interface ReaderHandle {
 }
 
 export interface ReaderOptions {
+  /** Use top navigation when embedding inside an application layout. Defaults to sidebar navigation. */
+  navigation?: "sidebar" | "top";
   /** Called only after the reader explicitly requests a development preview. */
   loadWorkspace?: () => Promise<unknown>;
 }

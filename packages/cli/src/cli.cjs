@@ -3,7 +3,7 @@
 
 const fs = require("node:fs");
 const {parseArgs} = require("node:util");
-const cm = require("@chartmaker/core");
+const cm = require("@xiaomao361/chartmaker-core");
 const {check, readFile, rootPath, withWriteLock} = require("./files.cjs");
 const {loadProject, loadCatalog, initialize, review, instructions} = require("./project.cjs");
 const display = require("./display.cjs");

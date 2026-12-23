@@ -9,10 +9,11 @@ description: 在采用 Chartmaker 的 Python、JavaScript、TypeScript 或 Vue �
 
 ### Node.js 项目
 
-JS / TS / Vue 宿主优先使用项目内已安装的 `./node_modules/.bin/cm` 或 `chartmaker`，替换下文命令前缀 `python3 -m chartmaker`。先核实工具和宿主目录。无需给业务运行时代码加依赖。命令、核对码和快照语义沿用下文。用 Node CLI 的 `instructions ROOT` 预览对应技术栈的片段。
+JS / TS / Vue 宿主优先使用项目内 `@xiaomao361/chartmaker-cli` 提供的 `./node_modules/.bin/cm` 或 `chartmaker`，替换下文命令前缀 `python3 -m chartmaker`。先核实工具和宿主目录。无需给业务运行时代码加依赖。命令、核对码和快照语义沿用下文。用 Node CLI 的 `instructions ROOT` 预览对应技术栈的片段。
 
-- sources 支持 .js、.mjs、.cjs、.ts、.mts、.cts。使用独占一行的 `// @chartmaker: library.loan.duration`，紧贴同缩进的目标，按需追加 ` role=parameter` 或 ` role=test`。具名函数、初始化变量、箭头函数、类方法可用。external 使用相对路径与限定名，例如 `Desk.offer`。
-- Vue 项目使用 Node CLI 和开发依赖 `@vue/compiler-sfc` 3.5.x。把 .vue 文件列入 sources 或 external。优先关联 script setup 的具名判断、`computed.canBorrow` 或 `methods.validateLoan` 等成员。检查 map 的 template_gaps 和 verify 的 gaps，复核显隐、按钮禁用和校验条件，包括只改了模板的情况。遇到复杂表达式先记录缺口，必要时提取具名判断并测试。
+- sources 支持 .js、.mjs、.cjs、.ts、.mts、.cts、.tsx。使用独占一行的 `// @chartmaker: library.loan.duration`，紧贴同缩进的目标，按需追加 ` role=parameter` 或 ` role=test`。具名函数、初始化变量、箭头函数、类方法可用。external 使用相对路径与限定名，例如 `Desk.offer`。
+- Vue 项目使用 Node CLI 和与项目 Vue 匹配的开发依赖 `@vue/compiler-sfc`（`^3.4.0`）。把 .vue 文件列入 sources 或 external。优先关联 script setup 的具名判断、`computed.canBorrow` 或 `methods.validateLoan` 等成员。检查 map 的 template_gaps 和 verify 的 gaps，复核显隐、按钮禁用和校验条件，包括只改了模板的情况。遇到复杂表达式先记录缺口，必要时提取具名判断并测试。
+- 检查权限与配置。默认跟踪 v-auth、v-permission，在项目清单的 vue_directives 数组中补充其他权限指令。权限引用导入常量时，显式关联同一元素的具名操作函数。查看 map 和 review 的 configuration_gaps，核实配置来源，仅将实际决定业务的导出项按 parameter 登记。升级后新增的指令证据须复查，不能批量重绑消除提示。
 - 同一仓库内，核实前端、后端、配置和测试是否共同实现一项业务判断，再按稳定规则 ID 分别登记具名位置。不要用文件名、文案或相似表达式推断同一规则。修改前运行 `review`，修改后用 `verify --json` 分列实际变更 `changes` 和其他待复核位置 `review_links`。按相同输入和独立预期分别检查两侧，核实界面限制和直接请求的结果。记录检查证据和缺口，禁止把关联清单和核对依据打进交付阅读包。
 - 匿名回调、计算属性名和不明确的重载不能直接关联。优先绑定真实具名判断或测试，保留未覆盖说明。校验不运行代码，也不替代类型检查和宿主测试。一个工作清单只能使用当前扫描器支持的文件。不要同时用 Python 与 Node 写同一项目。
 

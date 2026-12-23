@@ -1,6 +1,6 @@
 # Chartmaker（海图师）中文使用指南
 
-Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说明，并提供源码关联、变更复查、项目历史与嵌入式阅读器。Python 工具使用 Python 3.10+ 标准库。[Node.js 核心包](node-vue.zh-CN.md#core) 可独立进行规则计算和阅读包读写。[Node CLI](node-vue.zh-CN.md#cli) 负责 JS / TS 和 Vue 单文件组件的源码关联、技术核对与版本维护。阅读器可由 Streamlit、FastAPI 或 Node.js 交付，也可[嵌入 Vue 3](node-vue.zh-CN.md#vue)。同仓库的 Vue 按钮和 Node 接口可按稳定规则 ID [联合复核](node-vue.zh-CN.md#joint)。
+Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说明，并提供源码关联、变更复查、项目历史与嵌入式阅读器。Python 工具使用 Python 3.10+ 标准库。[Node.js 核心包](node-vue.zh-CN.md#core) 可独立进行规则计算和阅读包读写。[Node CLI](node-vue.zh-CN.md#cli) 负责 JS / TS / TSX 和 Vue 单文件组件的源码关联、技术核对与版本维护。阅读器可由 Streamlit、FastAPI 或 Node.js 交付，也可[嵌入 Vue 3](node-vue.zh-CN.md#vue)。同仓库的 Vue 按钮和 Node 接口可按稳定规则 ID [联合复核](node-vue.zh-CN.md#joint)。
 
 本指南面向业务规则的开发和维护人员，命令默认在仓库根目录运行。安装说明见[安装与嵌入](#installation)。
 
@@ -30,12 +30,18 @@ Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说
 
 ## 快速体验
 
-在 macOS 或 Linux 的 Python 3.10+ 虚拟环境中，发布前从源码根目录运行 `python -m pip install .`。0.5.1 发布到 PyPI 后，可直接运行 `python -m pip install 'chartmaker==0.5.1'`。安装后在任意空目录即可试用。
+在 macOS 或 Linux 的 Python 3.10+ 虚拟环境中，从 PyPI 安装已发布的 0.5.1。也可在源码根目录运行 `python -m pip install .` 试用当前源码。安装后在任意空目录即可体验。
+
+```sh
+python -m pip install 'chartmaker==0.5.1'
+```
 
 ```sh
 chartmaker --version
 chartmaker demo
 ```
+
+Node.js 用户可按 [Node CLI 指南](node-vue.zh-CN.md#cli) 从源码试用 `cm`，或安装本地打包的候选包。五个 npm 包统一为 `@xiaomao361/chartmaker-*` 的 `0.11.0-rc.0`，尚未发布到 npm，计划先发布到 `next`。
 
 借阅演示自带三份虚构规则。后续使用 `examples/` 路径的命令和单元测试需要源码。也可在仓库根目录直接运行演示和测试。
 
@@ -318,11 +324,13 @@ ROOT 代表宿主根目录。第一条新建基线。修改并核对工作区的
 
 在 Python 3.10+ 的虚拟环境中，按宿主选择一项安装。项目复查记录和快照写入依赖 POSIX 目录操作与文件锁，完整维护流程使用 macOS 或 Linux。
 
-| 用途 | 从源码根目录安装 | 0.5.1 发布后从 PyPI 安装 |
+| 用途 | 从源码根目录安装 | 从 PyPI 安装 0.5.1 |
 | --- | --- | --- |
 | 规则分析和命令行 | `python -m pip install .` | `python -m pip install 'chartmaker==0.5.1'` |
 | Streamlit | `python -m pip install '.[streamlit]'` | `python -m pip install 'chartmaker[streamlit]==0.5.1'` |
 | FastAPI | `python -m pip install '.[fastapi]'` | `python -m pip install 'chartmaker[fastapi]==0.5.1'` |
+
+Node.js 20+ 宿主可按 [后端适配器](node-vue.zh-CN.md#node-host) 安装 core 和 node 包。Vue 3.3+ 前端可按 [Vue 接入步骤](node-vue.zh-CN.md#vue) 安装 reader 和 vue 包，通过宿主注册的业务规则路由访问阅读器。开发侧 CLI 按需另装。候选包使用相同版本，当前需从源码打包安装。
 
 FastAPI 由宿主提供 ASGI 服务器。Streamlit 宿主仅在启用后注册入口，进入时再核实当前用户权限。使用标准项目目录时，在授权通过的页面中调用一次即可。
 
@@ -341,6 +349,8 @@ embed_project(project_root, enabled=True)
 运行 `map ROOT` 查看带 Mermaid 图的地图。若只补录已有链路，在获准收口后以最新正式版本号执行 `snapshot ROOT 最新正式版本号`。第一次地图变化会返回 `coverage_updated`，重复运行返回 `unchanged`。确认正式版本数量不变，`export ROOT` 的当前清单含新图。若规则行为同时发生变化，沿用已有版本号将失败，须按正常业务版本流程核对。
 
 首页默认显示首条链路。可切换链路、展开整体流程或从模块查看所属图。选择图中节点可以查看说明、进入规则或另一条链路。通过返回链接回到所选节点。宽图可切换为原始大小并横向滚动。无链路的旧清单仍从整体流程进入模块。
+
+当前源码的 Vue 嵌入布局在宿主页面顶部提供阅读版本和功能导航。「全部规则」可以按模块筛选及搜索。适合紧凑布局的短链路会随容器宽度切换方向，选择节点可高亮相邻连线，并在图下浏览说明及下一步。详见[阅读组件说明](node-vue.zh-CN.md#vue)。
 
 **规则图解**。图中从上往下判断，命中后向右返回，未命中顺着向下的箭头继续。默认返回仅适用于有效输入，缺失或无效直接走未知。长规则先按类别聚焦，序号对应原始判断顺序。可展开全部分支、完整决策表、说明与依据。单条短例外直接显示，其他例外可按数量展开。
 

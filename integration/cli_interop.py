@@ -84,10 +84,14 @@ def check(consumer):
         if invalid["status"] != "invalid" or "仅支持 Python 文件" not in invalid["error"]:
             raise AssertionError(invalid)
 
-    joint = dict(js, sources=js["sources"] + vue["sources"], external=js["external"] + vue["external"])
+    # The Python reader can replay historical TSX evidence without parsing JSX.
+    tsx = "BorrowBadge.tsx"
+    (host / tsx).write_text(f"// @chartmaker: {RULE}\n"
+                            "export const Badge = () => <span>Loan</span>;\n", encoding="utf-8")
+    joint = dict(js, sources=js["sources"] + vue["sources"] + [tsx], external=js["external"] + vue["external"])
     manifest.write_text(json.dumps(joint), encoding="utf-8")
     pending = run(node, verify, 1)["rules"][0]
-    vue_paths = [part for path in vue_files for part in ("--file", path)]
+    vue_paths = [part for path in [*vue_files, tsx] for part in ("--file", path)]
     run(node, ["record", host, "vue", RULE, "modify", *proof, *paths, *vue_paths,
                "--bind", pending["review_key"]], 0)
     reviewed = run(node, verify, 0)["rules"][0]
@@ -98,11 +102,12 @@ def check(consumer):
     # from the manifest and disk. Both CLIs must expose the same archive and
     # report each formerly registered link as removed from the live index.
     manifest.write_text(json.dumps(dict(js, sources=[], external=[])), encoding="utf-8")
-    for path in {*vue_files, *js["sources"], *(link["path"] for link in js["external"])}:
+    for path in {tsx, *vue_files, *js["sources"], *(link["path"] for link in js["external"])}:
         (host / path).unlink()
     archive = next(entry for entry in both("changes", host) if entry["id"] == "vue")
     links = archive["binding"]["snapshot"]["links"]
-    if len(links) != 9 or sum(link["path"].endswith(".vue") for link in links) != 4:
+    if (len(links) != 10 or sum(link["path"].endswith(".vue") for link in links) != 4
+            or not any(link["path"] == tsx and link["symbol"] == "Badge" for link in links)):
         raise AssertionError(archive)
     expected = [dict(kind="link_removed", **{key: value for key, value in link.items() if key != "digest"})
                 for link in links]

@@ -175,7 +175,7 @@ test("Vue parse diagnostics and ambiguous declarations fail strict verification"
 });
 
 test("Vue preview worker exposes review counts without private SFC paths and template evidence", async t => {
-  const {loadWorkspace} = require("@chartmaker/cli/workspace.cjs");
+  const {loadWorkspace} = require("@xiaomao361/chartmaker-cli/workspace.cjs");
   const {root, strict, read, write} = fixture(t);
   write("BorrowPanel.vue", read("BorrowPanel.vue").replace('v-if="canBorrow"', 'v-if="canBorrow && showNotice"'));
   const verified = strict(1);

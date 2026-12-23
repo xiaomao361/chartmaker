@@ -1,6 +1,6 @@
 "use strict";
 
-const {decisionTable, mermaid} = require("@chartmaker/core");
+const {decisionTable, mermaid} = require("@xiaomao361/chartmaker-core");
 
 const flat = value => String(value).replace(/[\x00-\x1f\x7f-\x9f\s]+/gu, " ").trim();
 
@@ -28,6 +28,10 @@ function formatLinks(links) {
   return links.map(link => "  " + link.rule + " · " + formatLink(link));
 }
 
+function formatConfiguration({path, line, module, symbol}) {
+  return `${flat(path)}:${line} 引用配置候选 ${flat(module)} · ${flat(symbol)}，未找到关联，请核对源码并按需登记`;
+}
+
 function map(report) {
   const lines = [flat(report.name), flat(report.overview), report.flow.map(flat).join(" → "), "", report.scope];
   for (const module of report.modules) {
@@ -45,11 +49,13 @@ function map(report) {
   for (const key of report.unlisted) lines.push(key + " 未列入问题清单");
   for (const key of report.unlinked) lines.push(key + " 尚无源码关联");
   if (report.template_gaps) lines.push("", "覆盖缺口", ...report.template_gaps.map(flat));
+  if (report.configuration_gaps) lines.push("", "待核查的配置引用", ...report.configuration_gaps.map(formatConfiguration));
   return lines.join("\n");
 }
 
 function review(result) {
   const lines = [result.scope];
+  if (result.configuration_gaps) lines.push(...result.configuration_gaps.map(formatConfiguration));
   for (const [file, keys] of Object.entries(result.files)) {
     lines.push(flat(file) + " · " + (keys.join("、") || "无直接关联，请检查新判断或已移除标记"));
   }
@@ -99,4 +105,4 @@ function diff(result) {
   return lines.join("\n");
 }
 
-module.exports = {describe, map, review, history, diff, impact, formatLink};
+module.exports = {describe, map, review, history, diff, impact, formatLink, formatConfiguration};

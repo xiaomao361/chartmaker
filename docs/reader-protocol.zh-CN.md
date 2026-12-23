@@ -1,6 +1,6 @@
 # 通用规则阅读器 · 协议 1
 
-从 Chartmaker 0.3.0 起，Streamlit、FastAPI 和其他宿主交付同一套 HTML、CSS 和 JavaScript。宿主控制入口、身份和阅读范围。前端在内存中生成项目目录、决策表、流程图、试算路径、版本差异和模拟结果。运行时无需独立服务、数据库、CDN 或前端构建工具。
+从 Chartmaker 0.3.0 起，Streamlit、FastAPI 和其他宿主交付同一套 HTML、CSS 和 JavaScript。Python 0.5.1 已正式发布，以下 Node.js 和 Vue 入口使用当前本地 npm 候选包 `0.11.0-rc.0`。新包统一采用 `@xiaomao361/chartmaker-*` 名称，计划先发布到 `next`。宿主控制入口、身份和阅读范围。前端在内存中生成项目目录、决策表、流程图、试算路径、版本差异和模拟结果。运行时无需独立服务、数据库、CDN 或前端构建工具。
 
 ## 选择宿主
 
@@ -66,7 +66,7 @@ mount_project(
 
 ## Node.js 原生 HTTP 和 Express
 
-[`@chartmaker/node` 接入步骤](node-vue.zh-CN.md#node-host)和[两种宿主示例](../examples/node_host/host.mjs)使用上表中的路径。Node 将前缀配置为 `path`，默认 `/rules`。只在 `enabled === true` 时启用。Express 通过 `mountChartmaker(app, options)` 注册一次，关闭时返回 false。原生 HTTP 使用 `await reader(req, res)`，返回 true 表示已处理，返回 false 时由宿主继续处理。如果传了 `next`，未处理时中间件自行调用一次。
+[`@xiaomao361/chartmaker-node` 接入步骤](node-vue.zh-CN.md#node-host)和[两种宿主示例](../examples/node_host/host.mjs)使用上表中的路径。Node 将前缀配置为 `path`，默认 `/rules`。只在 `enabled === true` 时启用。Express 通过 `mountChartmaker(app, options)` 注册一次，关闭时返回 false。原生 HTTP 使用 `await reader(req, res)`，返回 true 表示已处理，返回 false 时由宿主继续处理。如果传了 `next`，未处理时中间件自行调用一次。
 
 - 保留独占前缀。GET 与 HEAD 均检查阅读权限，回调可异步，只有严格返回 true 时放行。未知子路径、其他请求方法和授权失败返回 404。中间件移除已有的跨域读取授权响应头并设置 `Cross-Origin-Resource-Policy: same-origin`。请勿在代理层为此前缀重新开放跨域读取或共享缓存。
 - 生产只需两个 npm 包和经审阅的 `<root>/.chartmaker/history.json`。根目录由宿主固定，置于静态目录之外，禁止不可信进程更换路径或写入文件。根目录、`.chartmaker` 和历史文件均拒绝符号链接。每次请求数据重新读取并校验，损坏、无正式版本或读取失败时返回 503。
@@ -76,9 +76,11 @@ mount_project(
 
 ## Vue 3 和浏览器 ESM
 
-[Vue 3 接入步骤与 Vite 构建开关](node-vue.zh-CN.md#vue)使用 `@chartmaker/vue` 和 `@chartmaker/reader`。Vue 组件通过 `endpoint` 下的 `data` 获取包含 protocol、developer 和 bundle 的对象。开发预览只通过 `workspace` 按需加载，不接受内联工作区。凭据仅同源发送，请求禁用缓存和重定向。宿主更新 `identityKey` 或关闭组件后，已显示内容与待处理请求一起清理。宿主须通知组件权限变化，已发给客户端的数据无法追回。
+[Vue 3 接入步骤与 Vite 构建开关](node-vue.zh-CN.md#vue)使用 `@xiaomao361/chartmaker-vue` 和 `@xiaomao361/chartmaker-reader`。Vue 组件通过 `endpoint` 下的 `data` 获取包含 protocol、developer 和 bundle 的对象。开发预览只通过 `workspace` 按需加载，不接受内联工作区。凭据仅同源发送，请求禁用缓存和重定向。宿主更新 `identityKey` 或关闭组件后，已显示内容与待处理请求一起清理。宿主须通知组件权限变化，已发给客户端的数据无法追回。
 
-自行管理组件时可从 `@chartmaker/reader` 导入 `mount`，另导入 `@chartmaker/reader/style.css`。ESM 入口不写入全局变量。包内 `web/` 的五个文件也可用于下述整页交付。两种入口请按需选择。
+Vue 组件自动采用顶部导航布局，适合已有应用侧栏的受保护路由。宿主菜单和直接访问应指向实际挂载组件的页面，例如 `/business-rules`，同源数据接口为 `/rules/data`。
+
+自行管理组件时可从 `@xiaomao361/chartmaker-reader` 导入 `mount`，另导入 `@xiaomao361/chartmaker-reader/style.css`。ESM 入口不写入全局变量。默认采用独立页的侧栏导航，通过 `mount(container, payload, {navigation: "top"})` 启用嵌入布局。包内 `web/` 的五个文件也可用于下述整页交付。
 
 ## 独立前端与 Java 资源
 
@@ -96,7 +98,7 @@ reader.destroy()
 
 Vue 可在 `onMounted` 取得已授权的 `payload` 与模板 ref 后调用 `mount`，在 `onBeforeUnmount` 调用 `destroy()`。同一容器重新挂载会先移除旧阅读器。样式限定在 `.cm-reader` 容器及整页入口自己的 `body.cm-page`。若宿主启用开发预览，可传第三个参数 `{loadWorkspace: async () => ...}`，回调返回下文的工作区对象。回调不接受用户输入的文件路径。无回调、无预载工作区时仍可在开发模式下做纯内存模拟。
 
-Vue 和 Java 复用的是这份资源与数据契约，本版本不提供独立的 Vue 或 Java SDK。
+Vue 包和 Java 等自定义宿主复用同一份资源与数据契约。Java 宿主需自行实现资源与数据路由。
 
 ## 数据契约
 
@@ -146,7 +148,8 @@ preview = workspace_payload(project_root)
 - 正向图无环，所有节点须从开始节点正向可达。回边须显式写 `"back": true`，带标签，从步骤或判断回到严格上游的步骤或判断。回边计入出边数，每个节点必须能到达某个终点。回边用橙色虚线，交叉线在交点处断开，汇合线共同指向节点。
 - `tone` 取 `info`、`success`、`warning`、`danger`、`neutral`。节点 `rules` 可引用不同模块的已登记规则 ID，列表内去重。`workflow` 可指向另一条流程。跨图互链通过手动跳转打开，页面不会递归执行或推断业务结果。问题清单仍是覆盖率的计算依据。
 - 仅补录地图会更新当前视图，旧正式快照原样保留。展示文本与规则同样受私有字段检查，禁止向通用静态资源写入项目数据。
-- 自动化检查可通过 `.cm-workflow-tab[data-workflow]` 切换图，查找 `.cm-workflow-chart .cm-node[data-node]` 与 `.cm-connector[data-from][data-to]`。判断为 SVG 菱形，回边有 `.cm-back`。节点支持点击、Enter 和空格。使用 `.cm-rule-link[data-rule]`、`.cm-workflow-link` 进入下层，用 `.cm-return` 恢复选中节点、缩放和位置。版本切换重置图的位置。
+- 自动化检查可通过 `.cm-workflow-tab[data-workflow]` 切换图（顶部导航且只有一条链路时省略切换按钮），查找 `.cm-workflow-chart .cm-node[data-node]` 与 `.cm-connector[data-from][data-to]`。判断为 SVG 菱形，回边有 `.cm-back`。节点支持点击、Enter 和空格，Esc 收起说明。使用 `.cm-rule-link[data-rule]`、`.cm-workflow-link` 进入下层，用 `.cm-return` 恢复选中节点、缩放和位置。版本切换重置图的位置。
+- 当前嵌入布局将模块筛选和搜索放入规则目录，将业务链路放在总览前部。适合紧凑布局的短链路根据阅读器容器宽度切换图的方向，可检查 `.cm-drawing[data-orientation]`。选中节点后相邻连线具有 `.is-related`，图下提供说明和后续分支按钮。此高亮表示连接关系，试算结果仍由规则计算。布局选项不需要修改协议 1 或现有快照。
 
 ## 规则图解与试算
 

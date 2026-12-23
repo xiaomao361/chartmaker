@@ -9,16 +9,19 @@
     "packages/vue"
   ],
   "scripts": {
+    "release:check": "node integration/npm-release.mjs",
+    "test:reader": "node --test tests/js/reader.test.js",
     "demo:joint": "node --test --test-reporter=spec examples/rehearse_joint.mjs",
     "prepare": "node packages/core/prepare.cjs && node packages/cli/prepare.cjs && node packages/node/prepare.cjs && node packages/reader/prepare.cjs && node packages/vue/prepare.cjs",
-    "test": "npm test -w @chartmaker/core && npm test -w @chartmaker/cli && npm test -w @chartmaker/node && npm test -w @chartmaker/vue",
-    "test:interop": "npm test -w @chartmaker/core -- --interop && npm test -w @chartmaker/cli -- --interop && npm test -w @chartmaker/node -- --interop && npm test -w @chartmaker/vue"
+    "test": "npm test -w @xiaomao361/chartmaker-core && npm test -w @xiaomao361/chartmaker-cli && npm test -w @xiaomao361/chartmaker-node && npm test -w @xiaomao361/chartmaker-vue",
+    "test:interop": "npm test -w @xiaomao361/chartmaker-core -- --interop && npm test -w @xiaomao361/chartmaker-cli -- --interop && npm test -w @xiaomao361/chartmaker-node -- --interop && npm test -w @xiaomao361/chartmaker-vue"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
     "@types/node": "20.19.43",
     "@vitejs/plugin-vue": "5.2.4",
     "@vue/compiler-sfc": "3.5.22",
+    "@vue/compiler-sfc-34": "npm:@vue/compiler-sfc@3.4.38",
     "express": "5.3.0",
     "express4": "npm:express@4.22.3",
     "jsdom": "26.1.0",

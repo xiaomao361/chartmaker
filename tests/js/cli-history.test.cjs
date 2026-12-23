@@ -4,12 +4,12 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const core = require("@chartmaker/core");
-const {behaviorDigest, business, confirm} = require("./node_modules/@chartmaker/cli/src/consent.cjs");
-const {readHistory, snapshot, selectPair} = require("./node_modules/@chartmaker/cli/src/history.cjs");
-const {loadProject} = require("./node_modules/@chartmaker/cli/src/project.cjs");
-const {inspect} = require("./node_modules/@chartmaker/cli/src/gate.cjs");
-const {record} = require("./node_modules/@chartmaker/cli/src/records.cjs");
+const core = require("@xiaomao361/chartmaker-core");
+const {behaviorDigest, business, confirm} = require("./node_modules/@xiaomao361/chartmaker-cli/src/consent.cjs");
+const {readHistory, snapshot, selectPair} = require("./node_modules/@xiaomao361/chartmaker-cli/src/history.cjs");
+const {loadProject} = require("./node_modules/@xiaomao361/chartmaker-cli/src/project.cjs");
+const {inspect} = require("./node_modules/@xiaomao361/chartmaker-cli/src/gate.cjs");
+const {record} = require("./node_modules/@xiaomao361/chartmaker-cli/src/records.cjs");
 
 const repo = process.env.CHARTMAKER_ROOT;
 const sample = file => path.join(repo, "examples/library", file);

@@ -8,7 +8,9 @@
 
 Chartmaker evaluates ordered JSON rules and shows the path each input took. It generates decision tables, Mermaid flowcharts, and comparisons you can review alongside a code change.
 
-[中文使用指南](docs/guide.zh-CN.md) · [Example report](examples/library/report.md) · [Python installation](#install-the-python-cli) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [CC0 1.0](LICENSE)
+[中文使用指南](docs/guide.zh-CN.md) · [Node.js and Vue guide](docs/node-vue.zh-CN.md) · [Example report](examples/library/report.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [CC0 1.0](LICENSE)
+
+[Python 0.5.1](https://pypi.org/project/chartmaker/0.5.1/) is available on PyPI. The five npm packages are at `0.11.0-rc.0` in this checkout, with an initial `next` preview planned. You can install and test local npm archives today. Registry installation and release verification are pending.
 
 ## Try it in a minute
 
@@ -38,9 +40,23 @@ python3 -m chartmaker demo
 
 For machine-readable comparisons, add `--json` to `compare`. Check `coverage` before interpreting counts. Small finite domains can be exhaustive (`complete`). Time ranges may use boundary samples (`partial`). Incompatible rule definitions can be displayed separately (`display_only`).
 
-## Use the Node.js core
+## Use the npm packages
 
-The local [@chartmaker/core package](packages/core/README.md) supports CommonJS, ESM and TypeScript. It runs without Python. Build the development tarball from the checkout with Node.js 20+ and npm. The following commands install it in a disposable project and compare the library examples.
+Use Node.js 20 or newer for the core, CLI and Node server adapter. All five packages share the same npm version.
+
+| Package | Purpose |
+| --- | --- |
+| [@xiaomao361/chartmaker-core](packages/core/README.md) | Evaluate rules, compare versions, render tables and diagrams |
+| [@xiaomao361/chartmaker-cli](packages/cli/README.md) | Review registered JS, TS, TSX and Vue definitions and maintain history |
+| [@xiaomao361/chartmaker-node](packages/node/README.md) | Serve authorized reading bundles over native HTTP or Express |
+| [@xiaomao361/chartmaker-reader](packages/reader/README.md) | Embed the browser reader or serve its portable assets |
+| [@xiaomao361/chartmaker-vue](packages/vue/README.md) | Embed the reader in a Vue 3 application |
+
+Follow the [npm release guide](docs/release-npm.zh-CN.md) for packing, offline installation and registry verification. After the preview is published, install the packages you need using the `@next` dist-tag, for example `npm install -D @xiaomao361/chartmaker-cli@next`. Until then, use the local installation steps below and the linked package guides.
+
+### Use the Node.js core
+
+The [@xiaomao361/chartmaker-core package](packages/core/README.md) supports CommonJS, ESM and TypeScript. It runs without Python. Build the tarball from the checkout with Node.js 20+ and npm. The following commands install it in a disposable project and compare the library examples.
 
 ```sh
 mkdir -p build
@@ -49,10 +65,10 @@ npm pack ./packages/core --pack-destination "$demo"
 (
   cd "$demo"
   npm init -y
-  npm install --offline --ignore-scripts --no-audit --no-fund ./chartmaker-core-*.tgz
+  npm install --offline --ignore-scripts --no-audit --no-fund ./xiaomao361-chartmaker-core-*.tgz
   node --input-type=module <<'JS'
 import { readFileSync } from "node:fs";
-import { parseRule, compare } from "@chartmaker/core";
+import { parseRule, compare } from "@xiaomao361/chartmaker-core";
 const read = id => parseRule(readFileSync("../../examples/library/" + id + ".json", "utf8"));
 const report = compare(read("A"), read("C"));
 console.log(report.coverage, report.counts.changed); // complete 1
@@ -74,7 +90,11 @@ node --test examples/node_library/lending.test.mjs
 ./node_modules/.bin/cm verify examples/node_library --mode warn --json
 ```
 
-Expect five associations and `needs_review` before the first bound review. Both `cm` and `chartmaker` point to the same local executable. Use a project-local installation to avoid conflicts with other tools. See [installation, scope and the Node/Vue plan](docs/node-vue.zh-CN.md#cli) for the two local tarballs, AST coverage, history, and checks. For Vue single-file components, add `@vue/compiler-sfc` 3.5.x to your development dependencies. Try `./node_modules/.bin/cm map examples/vue_library`. Changing a registered button binding from `:disabled="!canBorrow"` to `:disabled="canBorrow"` triggers review even when the function stays unchanged. Check template gaps for complex expressions and unlinked conditions.
+Expect five associations and `needs_review` before the first bound review. Both `cm` and `chartmaker` point to the same local executable. Use a project-local installation to avoid conflicts with other tools. See [installation, scope and the Node/Vue guide](docs/node-vue.zh-CN.md#cli) for local tarballs, AST coverage, history and checks.
+
+For Vue single-file components, install `@vue/compiler-sfc` matching your Vue version (supported peer range `^3.4.0`, tested with 3.4.38 and 3.5.22). Try `./node_modules/.bin/cm map examples/vue_library`. Changing a registered button binding from `:disabled="!canBorrow"` to `:disabled="canBorrow"` triggers review even when the function stays unchanged. Standalone `.tsx` and inline Vue TSX are also supported, including JSX expressions and visible text in registered definitions.
+
+The scanner tracks `v-auth` and `v-permission` by default. Add custom permission directives with `"vue_directives": ["v-access"]` in `.chartmaker/project.json`. Register the relevant named condition or handler for each linked rule. Use `cm map ROOT --json` to inspect template and configuration gaps, and `cm review ROOT PATH --json` to focus configuration suggestions on selected files. Static relative imports of likely configuration modules suggest additional definitions to register. The CLI detects only changes to registered definitions, and these suggestions require review. See the [CLI package guide](packages/cli/README.md) for attribution and coverage limits.
 
 ## Review one rule across Vue and Node
 
@@ -84,17 +104,17 @@ Use `cm review ROOT PATH` to plan the review and `cm verify ROOT --mode strict -
 
 ## Install the Python CLI
 
-Run the following from the repository root on macOS or Linux. Use a virtual environment if you want to run Chartmaker alongside another project.
+On macOS or Linux, create a virtual environment and install the released package from PyPI.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install .
+python -m pip install 'chartmaker==0.5.1'
 chartmaker --version
 chartmaker demo
 ```
 
-Once 0.5.1 is published on PyPI, you can install it with `python -m pip install 'chartmaker==0.5.1'` in a virtual environment. The demo works from any directory. For your own files, run `chartmaker check path/to/rule.json`. Writing review records and snapshots requires POSIX directory operations and file locking.
+To try the current source, run `python -m pip install .` from the repository root. The demo works from any directory. For your own files, run `chartmaker check path/to/rule.json`. Writing review records and snapshots requires POSIX directory operations and file locking.
 
 ## Review a Python project
 
@@ -140,10 +160,10 @@ from chartmaker.fastapi import mount_project
 mount_project(app, project_root, enabled=feature_enabled, authorize=can_read)
 ```
 
-On Node.js 20+, install the local [@chartmaker/node](packages/node/README.md) and core archives. Use [native HTTP or Express](examples/node_host/host.mjs) on the existing server. In Express, register the reader after trusted authentication middleware.
+On Node.js 20+, install the local [@xiaomao361/chartmaker-node](packages/node/README.md) and core archives. Use [native HTTP or Express](examples/node_host/host.mjs) on the existing server. In Express, register the reader after trusted authentication middleware.
 
 ```js
-import {mountChartmaker} from "@chartmaker/node";
+import {mountChartmaker} from "@xiaomao361/chartmaker-node";
 
 mountChartmaker(app, {
   enabled: config.showRules === true,
@@ -158,8 +178,8 @@ For Vue 3, install the local [reader](packages/reader/README.md) and [Vue](packa
 
 ```vue
 <script setup>
-import {ChartmakerReader} from "@chartmaker/vue";
-import "@chartmaker/reader/style.css";
+import {ChartmakerReader} from "@xiaomao361/chartmaker-vue";
+import "@xiaomao361/chartmaker-reader/style.css";
 defineProps({canRead: Boolean, sessionRevision: [String, Number]});
 </script>
 
@@ -168,14 +188,19 @@ defineProps({canRead: Boolean, sessionRevision: [String, Number]});
 </template>
 ```
 
+The Vue component uses navigation at the top to fit an existing host sidebar, and the catalog filters by module. Select a workflow node to highlight its incoming and outgoing paths. Short workflows with a direct path and shared exit can adapt their layout to the available width. The [reader protocol](docs/reader-protocol.zh-CN.md) describes data and session boundaries for hosts.
+
 For Java or another host, run `python -m chartmaker.universal chartmaker-web.zip` to export only the five static files. Load `reader.css`, `engine.js`, and `reader.js`, then call `Chartmaker.mount(element, payload)` with an authorized protocol 1 response. Keep project data out of static directories and developer previews off in production.
 
 See the [integration contract](docs/reader-protocol.zh-CN.md), [Streamlit loader example](examples/streamlit_host/app.py), and [FastAPI example](examples/fastapi_host/app.py).
+
+The Node and Vue integrations have been exercised with synthetic examples and an isolated local application build, including route access, simulated session changes, disabled builds and desktop and narrow-screen browser checks. Production deployment, real-account authorization and business acceptance remain to be verified.
 
 ## More resources
 
 - [Rule format](docs/guide.zh-CN.md#rule-schema) and [portable test vectors](examples/library/expected.json)
 - [Project maintenance guide](docs/guide.zh-CN.md#project-maintenance) and [optional coding agent skill](skills/chartmaker-maintain/SKILL.md)
+- [Node.js and Vue guide](docs/node-vue.zh-CN.md), [npm release guide](docs/release-npm.zh-CN.md) and [PyPI release guide](docs/release-pypi.zh-CN.md)
 - [Contributing and running tests](CONTRIBUTING.md)
 - Repository icons in [192 × 192](assets/chartmaker-192.png) and [512 × 512](assets/chartmaker.png)
 

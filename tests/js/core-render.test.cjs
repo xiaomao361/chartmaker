@@ -4,7 +4,7 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {decisionTable, mermaid} = require("@chartmaker/core");
+const {decisionTable, mermaid} = require("@xiaomao361/chartmaker-core");
 
 const root = process.env.CHARTMAKER_ROOT || path.resolve(__dirname, "../..");
 

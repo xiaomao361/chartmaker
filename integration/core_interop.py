@@ -20,7 +20,7 @@ LOAN = "library.loan.duration"
 # working snapshot so Python checks Node output, not just an echoed fixture.
 CONSUMER = """
 const fs = require('node:fs');
-const cm = require('@chartmaker/core');
+const cm = require('@xiaomao361/chartmaker-core');
 const {history, warehouse} = JSON.parse(fs.readFileSync(0, 'utf8'));
 const bundle = cm.parseBundle(history);
 const [a, b, c] = bundle.versions;

@@ -1,6 +1,6 @@
 "use strict";
 
-const {validateBundle, validateSnapshot} = require("@chartmaker/core");
+const {validateBundle, validateSnapshot} = require("@xiaomao361/chartmaker-core");
 const {canonical, check, text, readJson, writeJson} = require("./files.cjs");
 const {loadProject} = require("./project.cjs");
 const {inspect} = require("./gate.cjs");

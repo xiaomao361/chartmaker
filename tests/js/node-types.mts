@@ -1,7 +1,7 @@
 import {createServer} from "node:http";
 import express, {type Request} from "express";
-import {createChartmaker, mountChartmaker, type ChartmakerOptions} from "@chartmaker/node";
-import {loadWorkspace} from "@chartmaker/cli/workspace.cjs";
+import {createChartmaker, mountChartmaker, type ChartmakerOptions} from "@xiaomao361/chartmaker-node";
+import {loadWorkspace} from "@xiaomao361/chartmaker-cli/workspace.cjs";
 
 const options: ChartmakerOptions = {
   enabled: true,

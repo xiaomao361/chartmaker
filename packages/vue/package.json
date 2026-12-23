@@ -1,8 +1,14 @@
 {
-  "name": "@chartmaker/vue",
-  "version": "0.9.0-dev.0",
+  "name": "@xiaomao361/chartmaker-vue",
+  "version": "0.11.0-rc.0",
   "description": "Vue 3 adapter for the Chartmaker reader",
   "license": "CC0-1.0",
+  "homepage": "https://github.com/xiaomao361/chartmaker#readme",
+  "bugs": "https://github.com/xiaomao361/chartmaker/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xiaomao361/chartmaker.git",
@@ -26,7 +32,7 @@
     "test": "node ../../integration/vue-smoke.mjs"
   },
   "dependencies": {
-    "@chartmaker/reader": "0.9.0-dev.0"
+    "@xiaomao361/chartmaker-reader": "0.11.0-rc.0"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
