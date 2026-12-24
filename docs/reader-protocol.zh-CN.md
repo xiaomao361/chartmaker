@@ -1,6 +1,6 @@
 # 通用规则阅读器 · 协议 1
 
-从 Chartmaker 0.3.0 起，Streamlit、FastAPI 和其他宿主交付同一套 HTML、CSS 和 JavaScript。Python 0.5.1 已正式发布，以下 Node.js 和 Vue 入口使用当前本地 npm 候选包 `0.11.0-rc.0`。新包统一采用 `@xiaomao361/chartmaker-*` 名称，计划先发布到 `next`。宿主控制入口、身份和阅读范围。前端在内存中生成项目目录、决策表、流程图、试算路径、版本差异和模拟结果。运行时无需独立服务、数据库、CDN 或前端构建工具。
+从 Chartmaker 0.3.0 起，Streamlit、FastAPI 和其他宿主交付同一套 HTML、CSS 和 JavaScript。Python 0.5.1 已正式发布，以下 Node.js 和 Vue 入口使用已发布到 npm 的 `@xiaomao361/chartmaker-*` 候选版 `0.11.0-rc.0`。安装方法见 [Node.js 与 Vue 指南](node-vue.zh-CN.md)。宿主控制入口、身份和阅读范围。前端在内存中生成项目目录、决策表、流程图、试算路径、版本差异和模拟结果。运行时无需独立服务、数据库、CDN 或前端构建工具。
 
 ## 选择宿主
 

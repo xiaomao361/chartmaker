@@ -30,6 +30,19 @@ Chartmaker 将有序业务规则转换为决策表、流程图和版本影响说
 
 ## 快速体验
 
+### Node.js 20+ · 安装命令行工具
+
+五个 `@xiaomao361/chartmaker-*` 包已发布到 npm。`next` 和 `latest` 目前都指向候选版 `0.11.0-rc.0`，稳定版尚未发布。在已有 npm 项目的根目录执行以下命令。如果从空目录开始，先运行 `npm init -y`。
+
+```sh
+npm install -D --save-exact @xiaomao361/chartmaker-cli@0.11.0-rc.0
+./node_modules/.bin/cm --version
+```
+
+应输出 `0.11.0-rc.0`。安装和运行 CLI 无需 Python 或海图师源码。要试跑仓库里的图书馆示例或接入自己的项目，见 [Node CLI 指南](node-vue.zh-CN.md#cli)。
+
+### Python 3.10+ · 运行借阅演示
+
 在 macOS 或 Linux 的 Python 3.10+ 虚拟环境中，从 PyPI 安装已发布的 0.5.1。也可在源码根目录运行 `python -m pip install .` 试用当前源码。安装后在任意空目录即可体验。
 
 ```sh
@@ -40,8 +53,6 @@ python -m pip install 'chartmaker==0.5.1'
 chartmaker --version
 chartmaker demo
 ```
-
-Node.js 用户可按 [Node CLI 指南](node-vue.zh-CN.md#cli) 从源码试用 `cm`，或安装本地打包的候选包。五个 npm 包统一为 `@xiaomao361/chartmaker-*` 的 `0.11.0-rc.0`，尚未发布到 npm，计划先发布到 `next`。
 
 借阅演示自带三份虚构规则。后续使用 `examples/` 路径的命令和单元测试需要源码。也可在仓库根目录直接运行演示和测试。
 
@@ -330,7 +341,7 @@ ROOT 代表宿主根目录。第一条新建基线。修改并核对工作区的
 | Streamlit | `python -m pip install '.[streamlit]'` | `python -m pip install 'chartmaker[streamlit]==0.5.1'` |
 | FastAPI | `python -m pip install '.[fastapi]'` | `python -m pip install 'chartmaker[fastapi]==0.5.1'` |
 
-Node.js 20+ 宿主可按 [后端适配器](node-vue.zh-CN.md#node-host) 安装 core 和 node 包。Vue 3.3+ 前端可按 [Vue 接入步骤](node-vue.zh-CN.md#vue) 安装 reader 和 vue 包，通过宿主注册的业务规则路由访问阅读器。开发侧 CLI 按需另装。候选包使用相同版本，当前需从源码打包安装。
+Node.js 20+ 宿主可按 [后端适配器](node-vue.zh-CN.md#node-host) 安装 node 包，npm 会自动安装同版 core。Vue 3.3+ 前端可按 [Vue 接入步骤](node-vue.zh-CN.md#vue) 安装 reader 和 vue 包，通过宿主注册的业务规则路由访问阅读器。开发侧 CLI 按需另装。各包可直接从 npm 安装，建议使用相同版本。
 
 FastAPI 由宿主提供 ASGI 服务器。Streamlit 宿主仅在启用后注册入口，进入时再核实当前用户权限。使用标准项目目录时，在授权通过的页面中调用一次即可。
 

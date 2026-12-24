@@ -2,7 +2,11 @@
 
 Serve the Chartmaker reader on an existing Node.js 20+ HTTP server or Express app. The runtime needs no Python, Git, Express installation for native HTTP, or separate listener.
 
-Once the preview is published, install it with `npm install @xiaomao361/chartmaker-node@next`. For a stable release, omit `@next`.
+Install the release candidate from npm. Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable version is available yet.
+
+```sh
+npm install --save-exact @xiaomao361/chartmaker-node@0.11.0-rc.0
+```
 
 Place the reviewed bundle in `<root>/.chartmaker/history.json` with at least one recorded version. Use a fixed, trusted directory outside public static roots. Only the host should be able to replace its contents. Keep the root, metadata directory and history file free of symlinks. Every authorized reader can inspect the entire bundle, including free text and previous versions.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## npm 0.11.0-rc.0 (local release candidate)
+## npm 0.11.0-rc.0 (2026-12-24, release candidate)
 
 - Package the Node.js core, source review CLI, Node HTTP/Express adapter, browser reader and Vue adapter under the `@xiaomao361/chartmaker-*` names, with one shared version and exact internal dependencies.
 - Evaluate and compare rules, render tables and Mermaid diagrams, and read validated bundles in Node.js with CommonJS, ESM and TypeScript support.
@@ -9,7 +9,9 @@
 - Track `v-auth`, `v-permission` and project-configured Vue permission directives. Report template attribution gaps and possible unregistered configuration imports from explicit source lists.
 - Serve private protocol 1 reading bundles through existing Node hosts. Embed the reader in Vue with session-aware disposal, optional development preview and feature-controlled lazy routes.
 - Add top navigation for embedded readers, module filtering, workflow edge highlighting and compact layouts for eligible short workflows.
-- Add local package, upgrade and publish simulation checks, and a manual npm release workflow and guide. Initial publication is planned for `next`. The registry release and subsequent install verification are pending.
+- Add local package, upgrade and publish simulation checks, and a manual npm release workflow and guide.
+
+Published all five packages from `027154c` and verified installation from the public npm registry, package checksums and migration of existing snapshots. At release, both `next` and `latest` pointed to `0.11.0-rc.0`.
 
 Node and Vue compatibility checks include synthetic examples and local isolated application builds with simulated sessions. Deployment, real-account authorization and business acceptance remain pending. The Python distribution retains version `0.5.1`.
 

@@ -2,7 +2,11 @@
 
 Embed the Chartmaker reader in a Vue 3.3+ host. Import the reader stylesheet once, preferably in a lazy route.
 
-Once the preview is published, install it with `npm install @xiaomao361/chartmaker-vue@next @xiaomao361/chartmaker-reader@next`. For a stable release, omit `@next`.
+Install the release candidate from npm. Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable version is available yet.
+
+```sh
+npm install --save-exact @xiaomao361/chartmaker-vue@0.11.0-rc.0 @xiaomao361/chartmaker-reader@0.11.0-rc.0
+```
 
 ```vue
 <script setup>

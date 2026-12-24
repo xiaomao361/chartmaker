@@ -2,7 +2,11 @@
 
 **目标**　纯 Node.js 项目可独立维护规则，Vue 应用可直接嵌入通用阅读器。业务负责人可以从一个问题查到前后端共同遵守的规则，开发者改动其中一处后能看见其他待复核位置。
 
-沿用规则 schema 1、阅读包 schema 1 和宿主协议 1。Python 与 Node 各自能独立运行，共用已有 JavaScript 引擎、阅读器和合成样例。保持宿主原有启动与构建方式，不增设服务、数据库或模型。五个 npm 包统一使用个人作用域 `@xiaomao361`，当前候选版本为 `0.11.0-rc.0`，均为本地试装，首次发布计划使用 `next` 标签。Python 0.5.1 已发布到 PyPI。跨语言回放含 TSX 关联的记录时，请使用当前仓库源码，PyPI 0.5.1 尚未包含 TSX 指纹校验。npm 发布步骤见 [npm 发布手册](release-npm.zh-CN.md)。
+沿用规则 schema 1、阅读包 schema 1 和宿主协议 1。Python 与 Node 各自能独立运行，共用已有 JavaScript 引擎、阅读器和合成样例。保持宿主原有启动与构建方式，不增设服务、数据库或模型。
+
+五个 `@xiaomao361/chartmaker-*` 包已发布到 npm。`next` 和 `latest` 目前都指向候选版 `0.11.0-rc.0`，稳定版尚未发布。下文用 `--save-exact` 固定已验证的版本。源码复核从[安装 CLI](#cli) 开始。扫描 Vue 单文件组件还需要与 Vue 版本匹配的 `@vue/compiler-sfc`。
+
+Python 0.5.1 已发布到 PyPI。跨语言回放含 TSX 关联的记录时，请使用当前仓库源码，PyPI 0.5.1 尚未包含 TSX 指纹校验。npm 发布步骤见 [npm 发布手册](release-npm.zh-CN.md)。
 
 <a id="delivery"></a>
 
@@ -32,14 +36,20 @@
 
 ### 使用与验收 P6
 
-当前为本地候选包 `@xiaomao361/chartmaker-core@0.11.0-rc.0`，尚未发布到 npm。运行要求 Node.js 20+。从仓库根目录执行以下命令即可打包，安装时指定实际生成的 tgz 文件。也可按 [README](../README.md#use-the-nodejs-core) 在临时项目中完整试跑。
+在 Node.js 20+ 项目中安装核心包。运行时无需 Python、Git 或 TypeScript。可按 [README](../README.md#use-the-nodejs-core) 比较两份图书馆规则。
+
+```sh
+npm install --save-exact @xiaomao361/chartmaker-core@0.11.0-rc.0
+```
+
+如需验证本地改动，可在仓库根目录运行以下打包命令，再在测试项目中安装生成的 `.tgz` 文件。
 
 ```sh
 mkdir -p build
 npm pack ./packages/core --pack-destination build
 ```
 
-`prepack` 从 `chartmaker/web/engine.js` 与仓库许可证刷新打包副本。只改共享源文件。使用 tarball 安装，应用运行时无需 Python、Git 或 TypeScript。完整 API 见 [类型定义](../packages/core/index.d.ts)。
+`prepack` 从 `chartmaker/web/engine.js` 与仓库许可证刷新打包副本。只改共享源文件。完整 API 见 [类型定义](../packages/core/index.d.ts)。
 
 | 任务 | 入口与约定 |
 | --- | --- |
@@ -63,9 +73,16 @@ npm pack ./packages/core --pack-destination build
 
 ### 使用与验收 P7
 
-当前为本地候选包 `@xiaomao361/chartmaker-cli@0.11.0-rc.0`。使用配套的 `@xiaomao361/chartmaker-core@0.11.0-rc.0` 和 TypeScript 5.9.3。两个海图师包均未发布到 npm。只做源码复核时，宿主代码无需导入海图师。
+**从 npm 安装**　在 Node.js 20+ 项目根目录执行。如果从空目录开始，先运行 `npm init -y`。npm 会自动安装同版 core 和 TypeScript 5.9.3。宿主代码无需导入海图师。
 
-**从源码试用**　在仓库根目录运行下面的命令。首次安装需要获取 TypeScript。仓库使用 npm workspaces，准备脚本会同步引擎、许可证和指令片段。修改共享源码后运行 `npm run prepare` 再用本地命令。
+```sh
+npm install -D --save-exact @xiaomao361/chartmaker-cli@0.11.0-rc.0
+./node_modules/.bin/cm --version
+```
+
+应输出 `0.11.0-rc.0`。在自己的项目中，先按[新项目指南](guide.zh-CN.md#new-project)准备清单，用 `./node_modules/.bin/cm` 替换 `python3 -m chartmaker`。已有 `.chartmaker/project.json` 时，可直接运行 `./node_modules/.bin/cm map .`。
+
+**运行仓库示例**　在海图师仓库根目录运行下面的命令。首次安装需要获取 TypeScript。仓库使用 npm workspaces，准备脚本会同步引擎、许可证和指令片段。修改共享源码后运行 `npm run prepare` 再用本地命令。
 
 ```sh
 npm ci
@@ -77,7 +94,7 @@ node --test examples/node_library/lending.test.mjs
 
 [图书馆示例](../examples/node_library) 有两处实现、两个参数和一个测试。查看 `desk.ts` 时会同时列出 `lending.mjs` 和 `lending.test.mjs`。样例无技术核对基线，首次检查应为 `needs_review`。单独运行 `verify` 不改动项目。
 
-**安装到其他项目**　在海图师根目录打出两个包，然后在目标项目按需安装为开发依赖。将示例中的目录换成实际绝对路径。安装会解析 TypeScript 依赖，提前备好缓存或使用可用的 npm 源。
+**验证本地改动（可选）**　在海图师根目录打出两个包，然后在目标项目按需安装为开发依赖。将示例中的目录换成实际绝对路径。安装会解析 TypeScript 依赖，提前备好缓存或使用可用的 npm 源。
 
 ```sh
 mkdir -p build
@@ -114,13 +131,10 @@ export const getLoanDays = (premium: boolean) => premium ? PREMIUM_DAYS : 14;
 
 ### 使用与验收 P8
 
-**安装**　Node.js 20+。当前为未发布的本地候选包。在仓库根目录打包，在目标项目安装两个运行时依赖。若此前已将核心包作为开发依赖，请将它移到运行时依赖。
+**安装**　在 Node.js 20+ 宿主项目中执行。npm 会自动安装同版 core。开发预览如需读取工作区，再按 [P7](#cli) 安装 CLI。
 
 ```sh
-mkdir -p build/p8
-npm pack ./packages/core ./packages/node --pack-destination build/p8
-cd /path/to/host
-npm install --save-prod /path/to/build/p8/xiaomao361-chartmaker-core-0.11.0-rc.0.tgz /path/to/build/p8/xiaomao361-chartmaker-node-0.11.0-rc.0.tgz
+npm install --save-exact @xiaomao361/chartmaker-node@0.11.0-rc.0
 ```
 
 **挂载**　把至少有一份正式快照的 `.chartmaker/history.json` 放在宿主管理的私有目录下。试用时可将[合成图书馆阅读包](../examples/streamlit_host/library.json)复制为该文件。宿主初始化时选择下面的一种方式，沿用现有端口和会话。开关与项目目录来自服务端配置，身份由已完成认证的宿主提供。
@@ -169,20 +183,15 @@ const developmentOptions = {
 
 ### 使用与验收 P9
 
-**嵌入阅读器**　支持 Vue 3.3+ 的 ESM 项目。两个前端包使用同一份通用阅读器源码。Vue 组件管理请求和生命周期，宿主可用 P8 或其他实现协议 1 的后端。当前为本地候选包，未发布到 npm。
+**嵌入阅读器**　支持 Vue 3.3+ 的 ESM 项目。两个前端包使用同一份通用阅读器源码。Vue 组件管理请求和生命周期，宿主可用 P8 或其他实现协议 1 的后端。在已有 Vue 的宿主项目中安装两个包，页面会直接导入 reader 的样式。
+
+```sh
+npm install --save-exact @xiaomao361/chartmaker-vue@0.11.0-rc.0 @xiaomao361/chartmaker-reader@0.11.0-rc.0
+```
 
 Vue 组件使用顶部导航，保留宿主侧栏。「全部规则」提供业务模块筛选和搜索。直接调用阅读器时可用 `mount(element, payload, {navigation: "top"})` 启用相同布局，独立阅读页默认保留侧栏。
 
 适合横排的短流程会根据容器宽度切换方向。选中节点可高亮相邻连线，在图下查看说明、沿分支前进或进入关联规则。高亮表示连接关系，条件试算另行标出实际命中路径。用 Tab 移动焦点，Enter 或空格展开节点，Esc 收起说明。带回路或分支较多的图保留分层布局，可切换到「原始大小」横向阅读。
-
-```sh
-# 海图师仓库
-mkdir -p build/p9
-npm pack ./packages/reader ./packages/vue --pack-destination build/p9
-# 已安装 Vue 的目标项目
-cd /path/to/host
-npm install /path/to/build/p9/xiaomao361-chartmaker-reader-0.11.0-rc.0.tgz /path/to/build/p9/xiaomao361-chartmaker-vue-0.11.0-rc.0.tgz
-```
 
 在宿主的受保护路由里使用[阅读页示例](../examples/vue_host/RulesPage.vue)。下面的两个属性由宿主会话提供。
 
@@ -294,19 +303,19 @@ npm ci
 
 ### 接入复测要点
 
-1. 保留原锁文件，先安装宿主依赖，再在隔离副本放入本地打包的 Vue 和 reader 包。试点使用 pnpm 9.0.6 和 Vite 5.4.1，按宿主命令 `pnpm build` 构建。此步骤验证宿主兼容性，注册表安装和升级留到 P14。
+1. 保留原锁文件，先安装宿主依赖，再在隔离副本放入本地打包的 Vue 和 reader 包。试点使用 pnpm 9.0.6 和 Vite 5.4.1，按宿主命令 `pnpm build` 构建。此步骤验证宿主兼容性，从 npm 安装和升级的验证结果见 P14。
 2. 让宿主菜单和直接访问都落到实际渲染阅读器的子路由。若后台按父路由生成菜单，可为布局设置独立路径并重定向到具名子路由。对使用哈希历史的项目，页面地址形如 `/#/business-rules`，数据地址仍是 `/rules/data`。刷新后要看到阅读器，并且每次挂载只发起一次数据请求。
 3. 页面入口同时检查功能开关与身份。服务端独立鉴权，每次请求重新检查会话。无权限时即使直接请求数据也应被拒绝。角色或授权范围改变时更新 `identityKey`，退出时关闭 `enabled`。测试旧会话、迟到的响应和工作区接口，避免沿用上一身份的内容。
 4. 开启版和关闭版都要检查最终静态目录。按需加载的组件放在宿主通配符扫描范围之外，防止关闭功能后仍然打包。快照单独保存在服务端。选择两个真实源码版本，区分展示方式变化和业务资格变化，检查条件试算和版本对比与回放一致。
 
 本地试点使用模拟会话、合成数据和隔离的后端方法。未连接业务服务或数据库。试点阅读问题仍待业务确认，公开示例使用合成图书馆数据。
 
-## P14　npm 发布准备
+## P14　npm 发布与验证
 
 - [x] 五包统一为个人作用域 `@xiaomao361` 下的 `chartmaker-core`、`chartmaker-reader`、`chartmaker-cli`、`chartmaker-node`、`chartmaker-vue`，版本均为 `0.11.0-rc.0`，内部依赖精确锁定。发布预检覆盖 peer、许可证、包内文件、安装示例和发布模拟。
 - [x] Node 20 和 22 完成本地跨语言、类型、构建、阅读器与独立安装验证。从上一批开发包原地升级后，A/B 快照和差异保持一致，能追加 C。
 - [x] 增加[手动工作流](../.github/workflows/publish-npm.yml)与[发布手册](release-npm.zh-CN.md)。默认只检查，预览用 `next`，稳定版用 `latest`。本地已模拟流程，GitHub 尚未执行。
-- [ ] 核实个人作用域 `@xiaomao361` 下创建公开包的权限，进行首次上传，从官方源独立安装并核验五个包。
+- [x] 使用提交 `027154c` 构建的五个 `0.11.0-rc.0` 候选包已从本机发布到 npm。首发时 `next` 和 `latest` 都指向该版本。已从 npm 官方源回装，核对五包校验和，并通过旧快照迁移测试。
 - [ ] 首发后逐包配置可信发布，核验 GitHub 环境、审批和发布记录。
 
 ## 后续 · Java

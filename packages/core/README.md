@@ -2,9 +2,13 @@
 
 Evaluate ordered JSON rules, trace decisions, render a Markdown decision table or Mermaid flowchart, and compare two versions. This package supports Node.js 20+, CommonJS, ESM and TypeScript. It has no runtime dependencies. No Python installation or service is needed.
 
-Once the preview is published, install it with `npm install @xiaomao361/chartmaker-core@next`. For a stable release, omit `@next`.
+Install the release candidate from npm. Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable version is available yet.
 
-After installation, run this example from the repository root with Node in module mode.
+```sh
+npm install --save-exact @xiaomao361/chartmaker-core@0.11.0-rc.0
+```
+
+Copy [A.json](https://github.com/xiaomao361/chartmaker/blob/main/examples/library/A.json) and [C.json](https://github.com/xiaomao361/chartmaker/blob/main/examples/library/C.json) into `examples/library/` in your project. Run the example from the project root with Node in module mode.
 
 ```js
 import {readFileSync} from "node:fs";

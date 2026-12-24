@@ -10,7 +10,7 @@ Chartmaker evaluates ordered JSON rules and shows the path each input took. It g
 
 [中文使用指南](docs/guide.zh-CN.md) · [Node.js and Vue guide](docs/node-vue.zh-CN.md) · [Example report](examples/library/report.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [CC0 1.0](LICENSE)
 
-[Python 0.5.1](https://pypi.org/project/chartmaker/0.5.1/) is available on PyPI. The five npm packages are at `0.11.0-rc.0` in this checkout, with an initial `next` preview planned. You can install and test local npm archives today. Registry installation and release verification are pending.
+[Python 0.5.1](https://pypi.org/project/chartmaker/0.5.1/) is available on PyPI. All [five npm packages](#use-the-npm-packages) are available as release candidate `0.11.0-rc.0`.
 
 ## Try it in a minute
 
@@ -52,28 +52,28 @@ Use Node.js 20 or newer for the core, CLI and Node server adapter. All five pack
 | [@xiaomao361/chartmaker-reader](packages/reader/README.md) | Embed the browser reader or serve its portable assets |
 | [@xiaomao361/chartmaker-vue](packages/vue/README.md) | Embed the reader in a Vue 3 application |
 
-Follow the [npm release guide](docs/release-npm.zh-CN.md) for packing, offline installation and registry verification. After the preview is published, install the packages you need using the `@next` dist-tag, for example `npm install -D @xiaomao361/chartmaker-cli@next`. Until then, use the local installation steps below and the linked package guides.
+Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable npm version is available yet. To try the CLI, run these commands in your npm project. If you start in an empty directory, run `npm init -y` first.
+
+```sh
+npm install -D --save-exact @xiaomao361/chartmaker-cli@0.11.0-rc.0
+./node_modules/.bin/cm --version
+```
+
+Expect `0.11.0-rc.0`. npm installs the matching core and TypeScript automatically. The CLI works without Python or a Chartmaker checkout. The [Node library walkthrough](#review-a-javascript-typescript-or-vue-project) below uses the repository examples.
 
 ### Use the Node.js core
 
-The [@xiaomao361/chartmaker-core package](packages/core/README.md) supports CommonJS, ESM and TypeScript. It runs without Python. Build the tarball from the checkout with Node.js 20+ and npm. The following commands install it in a disposable project and compare the library examples.
+The [@xiaomao361/chartmaker-core package](packages/core/README.md) supports CommonJS, ESM and TypeScript. It runs without Python. To compare the library rules, copy [A.json](examples/library/A.json) and [C.json](examples/library/C.json) into `examples/library/` under your npm project root, then run the following commands there.
 
 ```sh
-mkdir -p build
-demo=$(mktemp -d "$PWD/build/core-demo.XXXXXX")
-npm pack ./packages/core --pack-destination "$demo"
-(
-  cd "$demo"
-  npm init -y
-  npm install --offline --ignore-scripts --no-audit --no-fund ./xiaomao361-chartmaker-core-*.tgz
-  node --input-type=module <<'JS'
+npm install --save-exact @xiaomao361/chartmaker-core@0.11.0-rc.0
+node --input-type=module <<'JS'
 import { readFileSync } from "node:fs";
 import { parseRule, compare } from "@xiaomao361/chartmaker-core";
-const read = id => parseRule(readFileSync("../../examples/library/" + id + ".json", "utf8"));
+const read = id => parseRule(readFileSync("examples/library/" + id + ".json", "utf8"));
 const report = compare(read("A"), read("C"));
 console.log(report.coverage, report.counts.changed); // complete 1
 JS
-)
 ```
 
 The core reads and serializes validated bundles. Use the separate CLI for source associations and review records.
@@ -90,7 +90,7 @@ node --test examples/node_library/lending.test.mjs
 ./node_modules/.bin/cm verify examples/node_library --mode warn --json
 ```
 
-Expect five associations and `needs_review` before the first bound review. Both `cm` and `chartmaker` point to the same local executable. Use a project-local installation to avoid conflicts with other tools. See [installation, scope and the Node/Vue guide](docs/node-vue.zh-CN.md#cli) for local tarballs, AST coverage, history and checks.
+Expect five associations and `needs_review` before the first bound review. Both `cm` and `chartmaker` point to the same local executable. Use a project-local installation to avoid conflicts with other tools. See the [Node.js and Vue guide](docs/node-vue.zh-CN.md#cli) for installation options, AST coverage, history and checks.
 
 For Vue single-file components, install `@vue/compiler-sfc` matching your Vue version (supported peer range `^3.4.0`, tested with 3.4.38 and 3.5.22). Try `./node_modules/.bin/cm map examples/vue_library`. Changing a registered button binding from `:disabled="!canBorrow"` to `:disabled="canBorrow"` triggers review even when the function stays unchanged. Standalone `.tsx` and inline Vue TSX are also supported, including JSX expressions and visible text in registered definitions.
 
@@ -160,7 +160,7 @@ from chartmaker.fastapi import mount_project
 mount_project(app, project_root, enabled=feature_enabled, authorize=can_read)
 ```
 
-On Node.js 20+, install the local [@xiaomao361/chartmaker-node](packages/node/README.md) and core archives. Use [native HTTP or Express](examples/node_host/host.mjs) on the existing server. In Express, register the reader after trusted authentication middleware.
+On Node.js 20+, install [@xiaomao361/chartmaker-node](packages/node/README.md) from npm. The adapter includes the matching core as a dependency. Use [native HTTP or Express](examples/node_host/host.mjs) on the existing server. In Express, register the reader after trusted authentication middleware.
 
 ```js
 import {mountChartmaker} from "@xiaomao361/chartmaker-node";
@@ -174,7 +174,7 @@ mountChartmaker(app, {
 
 The default path is `/rules/`. Production needs only the recorded `.chartmaker/history.json` from the project. [Installation and optional development preview](docs/node-vue.zh-CN.md#node-host) are documented separately.
 
-For Vue 3, install the local [reader](packages/reader/README.md) and [Vue](packages/vue/README.md) packages. Use the [Vite route example](examples/vue_host/rules.mjs) to omit the page from disabled builds. The component fetches the authorized bundle on demand. Change the identity key on every session or permission change, and disable the component on logout.
+For Vue 3.3+, install the [Vue adapter](packages/vue/README.md) and [reader](packages/reader/README.md) from npm. The example imports the reader stylesheet directly. Use the [Vite route example](examples/vue_host/rules.mjs) to omit the page from disabled builds. The component fetches the authorized bundle on demand. Change the identity key on every session or permission change, and disable the component on logout.
 
 ```vue
 <script setup>

@@ -2,7 +2,11 @@
 
 Browser ESM entry and the five portable Chartmaker assets. The ESM entry owns no browser globals. No project data or host authentication logic is included.
 
-Once the preview is published, install it with `npm install @xiaomao361/chartmaker-reader@next`. For a stable release, omit `@next`.
+Install the release candidate from npm. Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable version is available yet.
+
+```sh
+npm install --save-exact @xiaomao361/chartmaker-reader@0.11.0-rc.0
+```
 
 ```js
 import {mount} from "@xiaomao361/chartmaker-reader";

@@ -2,16 +2,23 @@
 
 Review registered JavaScript, TypeScript and Vue decisions without running host code. The CLI uses Node 20+ and TypeScript 5.9.3. No Python runtime or service is required.
 
-Once the preview is published, install it with `npm install -D @xiaomao361/chartmaker-cli@next`. For a stable release, omit `@next`.
+Install the release candidate from npm. Both `next` and `latest` currently point to `0.11.0-rc.0`. No stable version is available yet.
 
 ```sh
-./node_modules/.bin/cm --help
-./node_modules/.bin/cm map .
-./node_modules/.bin/cm review . src/lending.ts
-./node_modules/.bin/cm verify . --mode warn --json
+npm install -D --save-exact @xiaomao361/chartmaker-cli@0.11.0-rc.0
 ```
 
-The same executable is available as `chartmaker`. Start from an explicit `.chartmaker/project.json` manifest. Associate a named function, initialized variable or class method with a rule using a line comment immediately before it, or use the manifest's `external` list. Only files in `sources` are scanned for markers.
+Check the installation with `./node_modules/.bin/cm --version`. To try source review, copy the [Node library example](https://github.com/xiaomao361/chartmaker/tree/main/examples/node_library), including `.chartmaker/project.json`, into a `library/` directory in your npm project. Run these commands from the project root.
+
+```sh
+./node_modules/.bin/cm map library
+./node_modules/.bin/cm review library desk.ts
+./node_modules/.bin/cm verify library --mode warn --json
+```
+
+Expect five associations and `needs_review` on the first check. The same executable is available as `chartmaker`.
+
+For your own project, start from an explicit `.chartmaker/project.json` manifest. Associate a named function, initialized variable or class method with a rule using a line comment immediately before it, or use the manifest's `external` list. Only files in `sources` are scanned for markers.
 
 ```ts
 // @chartmaker: library.loan.duration role=parameter
